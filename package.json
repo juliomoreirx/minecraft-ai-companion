@@ -1,0 +1,36 @@
+{
+  "name": "minecraft-ai-companion",
+  "version": "1.0.0",
+  "description": "Companion local para Minecraft Bedrock",
+  "scripts": {
+    "test": "vitest run tests/domain.test.ts tests/api.test.ts tests/mcp.test.ts",
+    "build": "tsc --noEmit && vite build apps/dashboard",
+    "start": "node apps/api/server.ts",
+    "e2e": "playwright test",
+    "mcp": "node packages/integrations/mcp.ts"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/inter": "5.3.2",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "fastify": "5.12.10",
+    "lucide-react": "1.95.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "vite": "8.4.5",
+    "vitest": "4.1.12"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=24.12.0"
+  }
+}

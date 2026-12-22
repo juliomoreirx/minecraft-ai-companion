@@ -1,0 +1,57 @@
+# Arquitetura
+
+O navegador carrega o build do Vite pelo mesmo Fastify que atende a API. Um servidor MCP independente fala por stdio. Ambos reutilizam o serviço transacional de dados, a validação Zod e funções puras dos especialistas.
+
+| Local | Responsabilidade |
+|---|---|
+| apps/dashboard | React, navegação por hash, telas, formulários e confirmações |
+| apps/api | Endereços de rede, validação HTTP, distribuição de arquivos e ciclo do servidor |
+| packages/core | Contratos Zod estritos e tipos compartilhados |
+| packages/database | Migração SQL, dados de exemplo, leituras consistentes e gravações |
+| packages/architect | Validação do plano, limites espaciais e contagem de blocos |
+| packages/inventory | Totais, reservas, disponibilidade e faltas |
+| packages/survival | Dependências, prioridade, progresso e recomendação |
+| packages/knowledge | Receitas Bedrock com fontes e dicas identificadas |
+| packages/vision | Contrato de observação futura com valores desconhecidos anuláveis |
+| packages/integrations | Servidor MCP e adaptadores de ferramentas |
+
+Uma única instalação npm compartilha contratos. Node executa TypeScript diretamente. O SQLite nativo evita um módulo binário de terceiros e o SQL explícito cobre o esquema atual sem ORM. O banco abre em WAL com chaves estrangeiras ativas. A primeira migração usa `PRAGMA user_version` em transação. Um banco de versão superior é recusado. A aplicação sempre cria os registros de exemplo no primeiro uso do arquivo demo e nunca no perfil pessoal.
+
+## Modelo relacional
+
+- `projects` tem uma linha em `blueprints` e zero ou mais `blueprint_blocks` com posição única. `project_steps` guarda a sequência de etapas.
+- `survival_goals` tem tarefas em `survival_tasks` e uma autorrelação muitos para muitos em `dependencies`. O grafo não admite ciclos. A dependência deve estar concluída para registrar avanço. Não se exclui um objetivo referenciado.
+- `materials` possui um único dono por linha, projeto ou objetivo. O ID Bedrock liga a demanda ao estoque mesmo antes do primeiro cadastro do item. A remoção do dono elimina suas linhas dependentes.
+- `inventory_items` define nome e categoria canônicos. `storage_items` relaciona os IDs aos `storage_containers` com quantidade, reserva, origem e atualização. O par local e ID é único. Mochila é um local especial. A edição de nome e categoria se aplica ao ID em todos os baús.
+- `settings` guarda o nome do mundo. `activity_logs` registra cada gravação aceita, com data e identificador crescente. `integrations` descreve capacidades. `recipes` e `knowledge_entries` separam fontes verificadas e sugestões.
+
+O percentual é a parte inteira de 100 vezes a fração de etapas concluídas. Sem etapas vale zero. Status e percentuais são derivados, evitando divergência. Cada reserva é uma retenção global por local, sem vínculo com uma obra. Disponibilidade é a soma das quantidades menos as reservas. Falta é o máximo entre zero e demanda menos disponibilidade. Os totais conjuntos contam o saldo uma só vez. Não some as faltas exibidas em projetos individuais.
+
+## API
+
+`GET /api/local` e `GET /api/demo` devolvem um retrato do perfil com revisão, registros, saldos, últimas 50 atividades e diagnóstico. `GET /api/versions` lista as versões declaradas. A escrita usa `POST` no mesmo endereço do perfil com `Content-Type: application/json`. Use a revisão lida antes da edição. Exemplo para um banco novo:
+
+```json
+{"revision":0,"command":{"type":"container","value":{"name":"Oficina","location":"Base norte"}}}
+```
+
+Comandos `project`, `goal` e `item` recebem o objeto em `value`, com `id` para editar. `container` cria baú. `rename` recebe `name` e `remove` recebe `kind` e `id`. Os campos completos estão em [schema.ts](../packages/core/schema.ts). A gravação, o log e a resposta são produzidos dentro de uma transação imediata. Em conflito, HTTP 409. Dados inválidos retornam 400, origem recusada 403, corpo grande 413 e tipo incompatível 415.
+
+## Blueprint companion/1
+
+```json
+{
+  "format":"companion/1",
+  "project":{"name":"Pilar","description":"","style":"Livre","x":1,"y":2,"z":1,"materials":[],"tasks":[]},
+  "blocks":[
+    {"key":"minecraft:stone","x":0,"y":0,"z":0,"states":{}},
+    {"key":"minecraft:stone","x":0,"y":1,"z":0,"states":{}}
+  ]
+}
+```
+
+Coordenadas inteiras relativas começam em zero e ficam abaixo da dimensão em cada eixo. Uma posição por bloco, até 10 mil blocos por criação MCP. Com blocos e lista de materiais vazia, o serviço conta os blocos por ID. Uma lista explícita prevalece para permitir custos de construção diferentes. A contagem não decompõe receitas. Dimensões sozinhas não determinam uma construção. O editor altera metadados e preserva os blocos. O formato não contém entidades, camadas sobrepostas nem garantia de fidelidade de estados Bedrock.
+
+## Limites de escala
+
+As leituras recompõem o perfil inteiro e os balanços por projeto com consultas síncronas. A escolha privilegia bases pessoais pequenas. Antes de importar mundos ou grandes catálogos, medir latência, agrupar consultas e paginar respostas.

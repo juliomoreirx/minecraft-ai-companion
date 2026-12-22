@@ -1,0 +1,156 @@
+import { expect, test, type Page } from "@playwright/test";
+const errors: string[] = [];
+test.beforeEach(async ({ page, baseURL }) => {
+  errors.length = 0;
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (e) => {
+    if (e.type() === "error") errors.push(e.text());
+  });
+  page.on("response", (r) => {
+    if (r.status() >= 400) errors.push(r.url());
+  });
+  page.on("websocket", (w) => errors.push(w.url()));
+  await page.route("**/*", async (route) => {
+    const url = route.request().url();
+    if (new URL(url).origin !== baseURL) {
+      errors.push(url);
+      await route.abort();
+    } else await route.continue();
+  });
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "Vale dos Pinheiros" }),
+  ).toBeVisible();
+});
+test.afterEach(() => expect(errors).toEqual([]));
+function ui(page: Page) {
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  const nav = (name: string) =>
+    page.getByRole("link", { name, exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  const fill = (name: string, value: string) =>
+    dialog.getByLabel(name, { exact: true }).fill(value);
+  const save = async () => {
+    await button("Salvar");
+    await expect(dialog).toHaveCount(0);
+  };
+  return { button, nav, dialog, fill, save };
+}
+test("exemplo, estoque e projetos pessoais, edição e exclusão", async ({
+  page,
+}) => {
+  const { button, nav, fill, save, dialog } = ui(page);
+  await nav("Construções");
+  const casa = page.locator(".plan").filter({ hasText: "Casa medieval" });
+  await expect(casa.locator("td.warn")).toHaveText(["20", "60"]);
+  await page.getByLabel("Perfil de dados").selectOption("local");
+  await expect(casa).toHaveCount(0);
+  await nav("Inventário");
+  await button("Novo baú");
+  await fill("Nome", "Oficina");
+  await fill("Localização", "Casa");
+  await save();
+  await button("Novo item");
+  await fill("ID Bedrock", "minecraft:stone");
+  await fill("Nome", "Pedra");
+  await fill("Quantidade", "20");
+  await fill("Reservado", "5");
+  await dialog
+    .getByRole("combobox", { name: "Local", exact: true })
+    .selectOption({ label: "Oficina" });
+  await save();
+  await expect(page.getByRole("row").last()).toContainText("Oficina");
+  await page.getByTitle("Editar", { exact: true }).click();
+  await fill("Quantidade", "25");
+  await save();
+  await expect(page.locator(".summary strong")).toHaveText([
+    "25",
+    "5",
+    "20",
+    "1",
+  ]);
+  await page.getByPlaceholder("Pesquisar nome ou ID").fill("vazio");
+  await expect(page.getByText("Nenhum item encontrado.")).toBeVisible();
+  await nav("Construções");
+  await button("Novo projeto");
+  for (const [k, v] of Object.entries({
+    Nome: "Fortaleza",
+    X: "12",
+    Y: "8",
+    Z: "16",
+  }))
+    await fill(k, v);
+  await button("Material");
+  await fill("ID Bedrock", "minecraft:stone");
+  await fill("Quantidade necessária", "50");
+  await button("Etapa");
+  await fill("Etapa", "Fundação");
+  await save();
+  await expect(page.locator("td.warn")).toHaveText("30");
+  await page.getByTitle("Editar", { exact: true }).click();
+  await fill("Nome", "Forte");
+  await save();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Forte" })).toBeVisible();
+  await page.getByRole("checkbox", { name: "Fundação" }).click();
+  await expect(page.locator("progress")).toHaveAttribute("value", "100");
+  await page.getByTitle("Excluir", { exact: true }).click();
+  await button("Cancelar");
+  await page.getByTitle("Excluir", { exact: true }).click();
+  await dialog.getByText("Excluir", { exact: true }).click();
+  await expect(page.locator(".plan")).toHaveCount(0);
+  await nav("Inventário");
+  await page.getByTitle("Excluir", { exact: true }).click();
+  await dialog.getByText("Excluir", { exact: true }).click();
+  await expect(page.locator(".summary strong").first()).toHaveText("0");
+});
+test("objetivos, tarefas, receitas e configurações", async ({ page }) => {
+  const { button, nav, fill, save, dialog } = ui(page);
+  await page.getByLabel("Perfil de dados").selectOption("local");
+  await expect(page.getByRole("heading", { name: "Meu mundo" })).toBeVisible();
+  await button("Novo registro");
+  await button("Novo objetivo");
+  await fill("Nome", "Fazenda de trigo");
+  await fill("Categoria", "Fazenda");
+  await dialog.getByLabel("Prioridade").selectOption("Alta");
+  await fill("Tarefa", "Semear trigo");
+  await save();
+  await page.getByRole("checkbox", { name: /Semear trigo/ }).click();
+  await expect(page.getByText("Semear trigo")).toHaveCount(0);
+  await nav("Sobrevivência");
+  await expect(page.getByText(/Fazenda · Concluído/)).toBeVisible();
+  await button("Receitas e dicas");
+  await expect(
+    page.getByText("Picareta de ferro", { exact: true }),
+  ).toBeVisible();
+  await button("Equipamentos");
+  await button("Novo item");
+  await fill("ID Bedrock", "minecraft:iron_pickaxe");
+  await fill("Nome", "Picareta de ferro");
+  await save();
+  await expect(page.getByRole("row").last()).toContainText("Ferramentas");
+  await nav("Configurações");
+  await button("Renomear");
+  await fill("Nome", "Meu vale");
+  await save();
+  await nav("Visão geral");
+  await expect(page.getByRole("heading", { name: "Meu vale" })).toBeVisible();
+});
+test("navegação móvel sem transbordamento", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  for (const name of [
+    "Construções",
+    "Inventário",
+    "Sobrevivência",
+    "Configurações",
+    "Visão geral",
+  ]) {
+    await page.getByLabel("Alternar navegação").click();
+    await ui(page).nav(name);
+    await expect(page.locator(".bar b")).toHaveText(name);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(375);
+  }
+});

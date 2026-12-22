@@ -1,0 +1,50 @@
+# Minecraft AI Companion · Fase 1
+
+Aplicação local independente para planejar construções, organizar baús e acompanhar objetivos de sobrevivência no Bedrock. Funciona com o jogo fechado. Todos os registros do jogador são manuais. A recomendação de objetivo usa prioridade e dependências.
+
+![Visão geral com o perfil de demonstração](docs/dashboard.png)
+
+## Abrir no Windows
+
+Com Node.js e npm instalados, execute **Iniciar.cmd** na pasta do projeto e acesse [o painel local](http://127.0.0.1:4317). Mantenha o terminal aberto. Para encerrar, use Ctrl+C no terminal que iniciou o servidor. Se o painel já estiver respondendo, basta abrir o link.
+
+Na primeira visita, o perfil **Dados de exemplo** contém um cenário editável. Selecione **Meus dados** no topo para começar um cadastro pessoal vazio, com uma mochila padrão. A preferência fica no navegador. O nome do mundo é só um rótulo local editável em Configurações.
+
+1. Em **Inventário**, crie um baú, informe a localização e registre seus itens. Use IDs como `minecraft:stone`. Uma linha representa a quantidade total de um ID naquele local, incluindo a reserva.
+2. Em **Construções**, crie um projeto, informe X, Y, Z, estilo, materiais pelo mesmo ID e etapas. Marque etapas para calcular o progresso. A lista de materiais mostra faltas para o projeto isolado.
+3. Em **Inventário → Balanço de materiais**, confira a demanda conjunta de projetos e objetivos em aberto. Concluir um plano retira essa demanda do balanço. Atualize o estoque manualmente após gastar itens.
+4. Em **Sobrevivência**, crie objetivos com pelo menos uma tarefa. Use a categoria Fazenda para plantações. Selecione pré-requisitos antes de começar. Registre armaduras, ferramentas e equipamentos na aba Equipamentos. A aba Receitas e dicas distingue receitas confirmadas de sugestões.
+5. Use o botão de atualização do topo após mudanças em outra aba ou via MCP. O sistema rejeita edições feitas sobre uma revisão antiga.
+
+## Instalação reproduzível
+
+Ambiente testado com Node 26.7.0 e npm 11.19.0. Requer Node ≥24.12 com suporte nativo a TypeScript e SQLite. Execute na raiz do projeto em PowerShell. A instalação usa o registro npm. A execução do painel dispensa internet.
+
+```powershell
+npm.cmd ci
+npm.cmd run build
+npm.cmd start
+```
+
+Repita o build após editar a interface. A porta padrão é 4317. Se estiver ocupada, defina `$env:COMPANION_PORT = '4318'` antes de iniciar e acesse a porta correspondente. Não exponha a porta à rede.
+
+```powershell
+npm.cmd test
+npm.cmd run e2e
+$env:BROWSER_CHANNEL = 'msedge'
+npm.cmd run e2e
+```
+
+Playwright usa Chrome instalado por padrão, ou Edge com a variável acima. A suíte usa a porta 4328 e exige o build. Os testes não usam seu banco pessoal.
+
+## Dados e documentação
+
+Cada perfil tem um arquivo SQLite separado, `data/local.sqlite` e `data/demo.sqlite`. O aplicativo cria os dois na primeira inicialização. Para backup, encerre a API e o MCP e copie a pasta data inteira para um local privado. Verifique o caminho ativo em Configurações. A pasta não é versionada.
+
+- [Arquitetura, API e formato intermediário](docs/ARCHITECTURE.md)
+- [MCP, Creator Tools e Buildmatica](docs/INTEGRATIONS.md)
+- [Limites e segurança](docs/SECURITY.md)
+- [Próximas etapas](docs/ROADMAP.md)
+- [Auditoria e validação](docs/VALIDATION.md) · [Tela móvel](docs/mobile.png)
+
+Sem leitura automática de imagens, geração por modelo, importação de mundos ou exportação Bedrock nesta versão. A ilustração do vale é original e decorativa. Não representa uma captura do seu mundo.

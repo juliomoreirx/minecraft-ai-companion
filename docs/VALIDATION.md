@@ -1,0 +1,49 @@
+# Relatório da Fase 1
+
+Execução em 22/12/2026 no Windows 11 Pro x64, build 26300. **8 testes Vitest passaram e 3 fluxos Playwright passaram em cada um dos dois navegadores.** São 11 cenários automatizados distintos e 14 execuções aprovadas na rodada final.
+
+## Auditoria e decisões
+
+O diretório inicial `Documents/Codex/2026-12-22/new-chat-2` continha apenas work e outputs vazios. Não havia repositório nem alterações anteriores. O projeto foi criado em outputs/minecraft-ai-companion, com Git local na branch main. Não havia autor Git configurado. Foi adotada a identidade técnica Codex <codex@localhost> somente para o commit inicial. Sem remoto e sem push. Os bancos, dependências instaladas, build e saídas temporárias de teste ficam fora do histórico.
+
+A auditoria verificou Git 2.55.0.windows.5, Node 26.7.0, npm 11.19.0, Python 3.12.10, SQLite nativo 3.53.4, Chrome 154.0.8037.98 e Edge 159.0.4402.78. As portas 4317 e 4328 estavam livres. Creator Tools não estava no PATH nem na lista global do npm. A versão publicada consultada foi 0.23.1. Não foi instalada. A necessidade de EULA, a fidelidade de estruturas e o uso de um conversor externo limitam a integração. Veja a [investigação](INTEGRATIONS.md).
+
+A implementação usa React 19.3.1, Vite 8.4.5, TypeScript 6.0.3, Fastify 5.12.10, Zod 4.6.7, SDK MCP 1.32.3, Inter 5.3.2, Lucide 1.95.0, Vitest 4.1.12 e Playwright 1.66.1. O [manifesto](../package.json) e o lock fixam as versões. O SQLite nativo usa SQL explícito com migração transacional. Não houve instalação global.
+
+## Evidências
+
+| Critério | Execução e resultado |
+|---|---|
+| Instalação e inicialização | `npm.cmd ci` instalou 198 pacotes. `npm.cmd audit` indicou zero vulnerabilidades conhecidas. `npm.cmd run build` passou no TypeScript estrito e no Vite. `npm.cmd start` respondeu HTTP 200 em 127.0.0.1 na porta 4317 |
+| Dashboard e navegação | Chrome e Edge carregaram as cinco páginas, trocaram de perfil e navegaram com viewport de 375 × 812 sem transbordamento horizontal da página. [Desktop](dashboard.png) e [celular](mobile.png) |
+| Projetos | Criação com dimensões, material e etapa, alteração de nome, recarga, conclusão, cancelamento de exclusão e confirmação testados na interface |
+| Persistência e migrações | Criação do esquema v1, gravação, fechamento e reabertura em disco. O estoque persistiu e os exemplos não foram duplicados. Perfil pessoal vazio conferido na instância de entrega |
+| Materiais e reservas | Cenário Casa medieval conferido pela API. Projeto adicional na interface exigiu 50 pedras para saldo 25 e reserva 5. Resultado de 30 faltantes |
+| Itens e baús | Cadastro, associação, filtro, edição e exclusão. Dois locais com 32 pedras e reserva 2 cada resultaram em 64 totais e 60 disponíveis. Par repetido no mesmo baú recusado |
+| Objetivos e tarefas | Fazenda, prioridade, tarefa, conclusão pela visão geral, consulta de receita, ferramenta e renomeação do mundo. Testes de ciclos, dependências e objetivo recomendado |
+| API e integridade | Validação de quantidade, origem, chave, campos extras, host, origem HTTP, tamanho, mídia e endereços fora da aplicação. Conflito de revisão e rollback de redução inválida do volume verificados |
+| MCP | Cliente real via stdio com três conexões sucessivas em banco descartável. Exercício das sete consultas e duas escritas opcionais. Persistência observada após reconexão |
+| Erros e limites de rede | Playwright falha em erro de página, erro de console, HTTP ≥400, WebSocket ou requisição de página fora da origem local. Nenhuma ocorrência nas execuções finais. O processo da API foi observado com endereço de escuta 127.0.0.1 e sem conexão externa ativa na verificação |
+
+Os testes de rede observam os fluxos testados e o estado pontual do processo. Não constituem uma captura integral de tráfego da máquina. O código não contém cliente do jogo. Nenhum acesso a Minecraft ou ao Realm foi necessário. A instalação de pacotes e a pesquisa de documentação utilizaram internet fora do aplicativo.
+
+### Caso de referência
+
+| Material | Necessário | Disponível | Falta |
+|---|---:|---:|---:|
+| Tábuas de carvalho | 180 | 120 | 60 |
+| Pedra | 64 | 80 | 0 |
+| Escadas de carvalho | 32 | 12 | 20 |
+| Troncos de carvalho | 24 | 30 | 0 |
+
+Os números são exemplos isolados. Os dados pessoais não foram preenchidos. O balanço geral também considera outros projetos e objetivos ativos e por isso pode exibir valores diferentes.
+
+## Pendências e riscos
+
+- A imagem de capa é ilustrativa. Não há OCR, IA multimodal, importador, editor 3D, exportador .mcstructure nem comunicação com o jogo. Não foram simulados resultados desses recursos.
+- Os nove métodos MCP do Companion foram testados com o SDK. A integração no cliente Codex e a cadeia Creator Tools → Buildmatica não foram executadas. A compatibilidade final continua pendente.
+- O catálogo contém três receitas confirmadas nos exemplos Bedrock e sugestões não verificadas. O ID de material é validado por sintaxe, sem consulta ao catálogo completo de uma versão do jogo. A origem imagem ou importação está reservada no modelo.
+- A prioridade usa regras determinísticas. Não há alocação automática de reservas por obra, baixa de materiais no jogo nem backup automático. O acesso é local, sem autenticação adicional ou criptografia de banco.
+- O build emitiu dois avisos sobre a diretiva use client do Lucide. O Playwright registrou avisos de variáveis de cor do terminal. Não houve falha funcional associada. Iniciar.cmd é um atalho opcional. A inicialização validada foi via npm.
+
+Veja [como executar](../README.md), [modelo de dados](ARCHITECTURE.md), [segurança](SECURITY.md) e [prioridades](ROADMAP.md).
