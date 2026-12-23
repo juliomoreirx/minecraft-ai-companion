@@ -172,7 +172,7 @@ function App() {
         <div className="foot">
           <HardDrive size={18} />
           <span>
-            Armazenamento local<small>SQLite · v1.1.0</small>
+            Armazenamento local<small>SQLite · v1.2.0</small>
           </span>
         </div>
       </aside>
@@ -229,6 +229,7 @@ function App() {
       </main>
       {popup?.type === "capture" ? (
         <Capture
+          live={popup.live}
           {...controls}
           alert={alert}
           close={() => {

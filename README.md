@@ -16,6 +16,14 @@ Na primeira visita, o perfil **Dados de exemplo** contém um cenário editável.
 4. Em **Sobrevivência**, crie objetivos com pelo menos uma tarefa. Use a categoria Fazenda para plantações. Selecione pré-requisitos antes de começar. Registre armaduras, ferramentas e equipamentos na aba Equipamentos. A aba Receitas e dicas distingue receitas confirmadas de sugestões.
 5. Use o botão de atualização do topo após mudanças em outra aba ou via MCP. O sistema rejeita edições feitas sobre uma revisão antiga.
 
+## Mochila ao vivo
+
+Em **Inventário → Conectar janela**, selecione a janela do Minecraft for Windows. Abra a mochila no jogo com a interface clássica. Deixe a grade de 9 × 3 e a barra rápida visíveis por alguns segundos. O navegador solicita autorização a cada nova sessão. Se o navegador integrado não oferecer compartilhamento, abra [Inventário](http://127.0.0.1:4317/#inventario) no Edge ou Chrome.
+
+A leitura tenta reconhecer a grade aproximadamente a cada 750 ms. Duas observações consistentes atualizam a prévia. O horário identifica a leitura mais recente. A captura não vê conteúdos ocultos e pode parar quando a janela está minimizada ou em segundo plano. Layouts diferentes, pacotes de textura e interfaces sobrepostas podem impedir ou confundir a detecção. O filtro descarta grades adicionais alinhadas acima da mochila para evitar baús. Ele não determina propriedade.
+
+**Revisar mochila** abre uma cópia para conferência. O destino é sempre a mochila, e a gravação segue a confirmação manual. Usar **Parar**, sair da página, trocar de perfil ou encerrar o compartilhamento encerra o vídeo. Use **Ler captura** para baús próprios ou ajustes manuais.
+
 ## Leitura de capturas
 
 1. Em **Inventário → Ler captura**, selecione a mochila ou um baú previamente cadastrado. Selecione a grade correspondente. Cole com Ctrl+V, arraste ou escolha PNG/JPEG de até 12 MB e 16 MP.

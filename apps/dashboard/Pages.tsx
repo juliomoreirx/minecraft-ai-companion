@@ -11,6 +11,7 @@ import {
   Boxes,
   ShieldCheck,
 } from "lucide-react";
+import { Live } from "./Live";
 import { Pixel, art } from "./Art";
 import { Progress, Priority, Empty } from "./Overview";
 import {
@@ -296,6 +297,7 @@ export function Inventory({
       </div>
       {!gear && (
         <>
+          <Live s={s} open={open} />
           <section className="summary">
             {["Estoque total", "Reservado", "Disponível", "Baús"].map(
               (t, i) => (

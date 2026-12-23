@@ -8,6 +8,10 @@
 - Zod limita campos, números e formatos. SQL usa parâmetros para valores e identificadores internos fixos para tabelas e colunas. Um erro inesperado não devolve pilha ao cliente. O log guarda alterações aceitas no próprio SQLite.
 - Não há bot, WebSocket, cliente do jogo, leitura de arquivos de Minecraft, instalação de pacotes do jogo, alteração de mundo ou operação no Realm.
 
+## Compartilhamento de janela
+
+O modo ao vivo usa o [seletor nativo de compartilhamento](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getDisplayMedia) com áudio desativado. Só continua quando o navegador informa uma janela. Cabe ao usuário selecionar o Minecraft. A aplicação não verifica a identidade do processo nem tenta contornar a seleção do navegador. Nenhum quadro é enviado à API. A análise é local e só mantém a última grade estável para revisão. Não há acesso à memória ou aos arquivos do jogo. O filtro visual de baús é heurístico. Confirme a origem dos itens antes de salvar.
+
 ## Limitações
 
 O uso é individual. Outro programa local com acesso à máquina pode consultar e alterar o banco. O caminho de armazenamento é visível no diagnóstico e o SQLite não é cifrado pelo aplicativo. Não use em máquina compartilhada sem isolamento de usuário. Nunca publique a porta via proxy ou túnel. Não salve credenciais em nomes, descrições ou coordenadas.

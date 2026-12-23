@@ -1,3 +1,7 @@
+# Versão 1.2.0 · Leitura ao vivo
+
+Build concluído, 9 testes Vitest e 5 fluxos Playwright no Chrome aprovados. A nova verificação usou um fluxo de vídeo sintético via canvas, com seletor de janela substituído somente no teste. Detectou a mochila, ignorou uma tela com uma grade adicional de baú, abriu a revisão da última leitura, parou a faixa de vídeo e não enviou gravações. Não houve abertura do jogo, conexão ao Realm, autorização real de compartilhamento ou calibração com a janela do jogador.
+
 # Fase 2 · Capturas
 
 Build 1.1.0 concluído. Migração 002 aplicada aos perfis locais. Nove testes Vitest aprovados, incluindo o lote com confirmação, duplicidade, reserva, rollback e reenvio. Os três fluxos anteriores passaram no Chrome. O novo fluxo de captura passou após corrigir a permissão de prévia local e a identificação de cores com luminosidade parecida.

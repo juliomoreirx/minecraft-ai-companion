@@ -115,20 +115,31 @@ function Overlay({
     />
   );
 }
+function reviewRows(input: Observation[]): Row[] {
+  return input.map((o) => ({
+    ...o,
+    use: o.occupied,
+    qty: String(o.quantity ?? ""),
+    name: o.label?.name ?? "",
+    key: o.label?.key ?? "",
+    category: o.label?.category ?? "Outros",
+  }));
+}
 export function Capture({
+  live,
   s,
   save,
   close,
   alert,
-}: Controls & { close: () => void; alert: ReactNode }) {
+}: Controls & { close: () => void; alert: ReactNode; live?: Observation[] }) {
   const dialog = useRef<HTMLDialogElement>(null),
     file = useRef<HTMLInputElement>(null);
   const [img, image] = useState<HTMLImageElement>(),
     [grid, set] = useState<Grid>(),
     [dest, choose] = useState(1);
   const [mode, layout] = useState("bag"),
-    [step, next] = useState(0),
-    [rows, update] = useState<Row[]>([]);
+    [step, next] = useState(live ? 1 : 0),
+    [rows, update] = useState<Row[]>(() => reviewRows(live ?? []));
   const [error, warn] = useState(""),
     [busy, wait] = useState(false),
     [remember, learn] = useState(false),
@@ -177,16 +188,7 @@ export function Capture({
   });
   function analyze() {
     if (!img || !grid) return;
-    update(
-      scan(img, grid, s.references, [...options.values()]).map((o) => ({
-        ...o,
-        use: o.occupied,
-        qty: String(o.quantity ?? ""),
-        name: o.label?.name ?? "",
-        key: o.label?.key ?? "",
-        category: o.label?.category ?? "Outros",
-      })),
-    );
+    update(reviewRows(scan(img, grid, s.references, [...options.values()])));
     warn("");
     next(1);
   }
@@ -261,17 +263,21 @@ export function Capture({
       })),
     });
   }
-  const stages = ["Alinhar grade", "Revisar pilhas", "Confirmar totais"];
+  const stages = [
+    live ? "Leitura ao vivo" : "Alinhar grade",
+    "Revisar pilhas",
+    "Confirmar totais",
+  ];
   return (
     <dialog
       ref={dialog}
       className="capture"
-      aria-label="Ler captura"
+      aria-label={live ? "Revisar mochila" : "Ler captura"}
       onCancel={close}
     >
       <header>
         <h2>
-          <ScanLine /> Ler captura
+          <ScanLine /> {live ? "Revisar mochila" : "Ler captura"}
         </h2>
         <button aria-label="Fechar" onClick={close}>
           <X />
@@ -619,7 +625,7 @@ export function Capture({
       {error && <div role="alert">{error}</div>}
       {alert}
       <footer>
-        {step !== 0 ? (
+        {step !== 0 && !(live && step === 1) ? (
           <button
             onClick={() => {
               next(step - 1);

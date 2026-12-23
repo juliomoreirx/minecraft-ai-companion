@@ -203,13 +203,11 @@ test("captura local de baú, reconhecimento, correção e confirmação", async 
   await dialog
     .getByLabel("Salvar em")
     .selectOption({ label: "Baú de madeira" });
-  await dialog
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: "grade.png",
-      mimeType: "image/png",
-      buffer: Buffer.from(png, "base64"),
-    });
+  await dialog.locator("input[type=file]").setInputFiles({
+    name: "grade.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(png, "base64"),
+  });
   await button("Ler itens");
   await expect(
     dialog.getByLabel("ID da posição 1", { exact: true }),
@@ -225,4 +223,76 @@ test("captura local de baú, reconhecimento, correção e confirmação", async 
     page.getByRole("row").filter({ hasText: "Diamante" }),
   ).toContainText("Imagem");
   expect(writes).toBe(1);
+});
+
+test("mochila ao vivo atualiza a prévia sem gravar e ignora uma segunda grade", async ({
+  page,
+}) => {
+  const { nav, button, dialog } = ui(page);
+  await nav("Inventário");
+  let writes = 0;
+  page.on("request", (r) => {
+    if (r.method() === "POST") writes++;
+  });
+  await page.evaluate(() => {
+    // Exercise the actual media loop without sharing a desktop or running the game.
+    const canvas = document.createElement("canvas");
+    canvas.width = 960;
+    canvas.height = 600;
+    const ctx = canvas.getContext("2d")!;
+    let chest = false;
+    window.addEventListener("chest", () => (chest = true));
+    function draw() {
+      ctx.fillStyle = "#263443";
+      ctx.fillRect(0, 0, 960, 600);
+      ctx.fillStyle = "#c5c5c5";
+      ctx.fillRect(293, 60, 374, 450);
+      for (let row = chest ? -3 : 0; row < 4; row++)
+        for (let col = 0; col < 9; col++) {
+          const x = 318 + col * 36,
+            y = 320 + row * 36 + (row === 3 ? 8 : row < 0 ? -48 : 0);
+          ctx.fillStyle = "#444";
+          ctx.fillRect(x, y, 36, 36);
+          ctx.fillStyle = "#fff";
+          ctx.fillRect(x + 2, y + 2, 34, 34);
+          ctx.fillStyle = "#8b8b8b";
+          ctx.fillRect(x + 2, y + 2, 32, 32);
+          if (!row && !col) {
+            ctx.fillStyle = "#15d6df";
+            ctx.fillRect(x + 9, y + 7, 16, 20);
+          }
+        }
+    }
+    draw();
+    const stream = canvas.captureStream(4);
+    const video = stream.getVideoTracks()[0];
+    Object.defineProperty(video, "getSettings", {
+      value: () => ({ displaySurface: "window" }),
+    });
+    Object.defineProperty(navigator.mediaDevices, "getDisplayMedia", {
+      value: async () => stream,
+    });
+    const timer = setInterval(() => {
+      if (video.readyState === "ended") {
+        clearInterval(timer);
+        document.title = "Conexão encerrada";
+      } else draw();
+    }, 180);
+  });
+  await button("Conectar janela");
+  await expect(
+    page.getByText("Mochila visível", { exact: true }),
+  ).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event("chest")));
+  await expect(
+    page.getByText("Aguardando a mochila aberta", { exact: true }),
+  ).toBeVisible();
+  await button("Revisar mochila");
+  await expect(
+    dialog.getByLabel("ID da posição 1", { exact: true }),
+  ).toHaveValue("minecraft:diamond");
+  await button("Cancelar");
+  await button("Parar");
+  await expect(page).toHaveTitle("Conexão encerrada");
+  expect(writes).toBe(0);
 });

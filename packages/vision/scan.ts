@@ -161,7 +161,7 @@ export function fit(grid: Grid, img: HTMLImageElement) {
   };
 }
 export function scan(
-  img: HTMLImageElement,
+  img: HTMLImageElement | HTMLCanvasElement,
   g: Grid,
   refs: Reference[],
   labels: Label[],
