@@ -13,7 +13,7 @@ export function createApp(directory = dataPath, port = 4317, serve = true) {
     res
       .header(
         "Content-Security-Policy",
-        "default-src 'self'; script-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'",
+        "default-src 'self'; script-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'",
       )
       .header("X-Content-Type-Options", "nosniff")
       .header("Cache-Control", "no-store");

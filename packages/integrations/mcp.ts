@@ -5,7 +5,7 @@ import { z } from "zod";
 import { dataPath, openStore } from "../database/store.ts";
 import { block, project, item, Conflict } from "../core/schema.ts";
 const store = openStore(join(dataPath, "local.sqlite"));
-const server = new McpServer({ name: "companion", version: "1.0.0" });
+const server = new McpServer({ name: "companion", version: "1.1.0" });
 const id = z.int().positive(),
   revision = z.int().nonnegative();
 function result(fn: () => unknown) {

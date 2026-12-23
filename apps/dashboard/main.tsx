@@ -20,6 +20,7 @@ import "./style.css";
 import { Pixel } from "./Art";
 import { Overview } from "./Overview";
 import { Plans, Inventory, Settings } from "./Pages";
+import { Capture } from "./Capture";
 import { Editor } from "./Editor";
 import type { State, Popup, Command } from "./model";
 const pages = [
@@ -171,7 +172,7 @@ function App() {
         <div className="foot">
           <HardDrive size={18} />
           <span>
-            Armazenamento local<small>SQLite · v1.0.0</small>
+            Armazenamento local<small>SQLite · v1.1.0</small>
           </span>
         </div>
       </aside>
@@ -226,16 +227,27 @@ function App() {
           )}
         </article>
       </main>
-      {popup && (
-        <Editor
+      {popup?.type === "capture" ? (
+        <Capture
           {...controls}
-          popup={popup}
+          alert={alert}
           close={() => {
             open(undefined);
             fail("");
           }}
-          alert={alert}
         />
+      ) : (
+        popup && (
+          <Editor
+            {...controls}
+            popup={popup}
+            close={() => {
+              open(undefined);
+              fail("");
+            }}
+            alert={alert}
+          />
+        )
       )}
       {notice && <div role="status">{notice}</div>}
     </div>

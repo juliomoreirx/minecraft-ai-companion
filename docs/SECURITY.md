@@ -4,7 +4,7 @@
 
 - O processo HTTP escuta somente em 127.0.0.1. Host e Origin são comparados com a porta configurada. Requisições de outro site são recusadas. Não há CORS aberto, autenticação Microsoft, telemetria ou tokens.
 - O navegador carrega imagens, fontes e scripts do mesmo servidor. A política de conteúdo restringe conexões à própria origem e bloqueia enquadramento. Os arquivos publicados são a página inicial e ativos de tipos conhecidos enumerados pelo servidor no início.
-- As escritas aceitam somente JSON até 128 KiB. Arquivos, imagens e multipart não são aceitos. O contrato de visão não implementa reconhecimento. Apenas a origem manual pode gravar registros.
+- As escritas aceitam somente JSON até 128 KiB. Arquivos, imagens e multipart não são aceitos. A captura PNG/JPEG é analisada no navegador. A política de imagens permite URLs locais blob e data para a prévia. Somente o comando de revisão com confirmação explícita grava origem Imagem. O JSON contém o destino, posições, dados revisados e, se autorizado, 40 valores de cor quantizados por pilha. Esses resumos visuais também devem ser tratados como privados. A API verifica o campo de confirmação, mas não autentica o operador.
 - Zod limita campos, números e formatos. SQL usa parâmetros para valores e identificadores internos fixos para tabelas e colunas. Um erro inesperado não devolve pilha ao cliente. O log guarda alterações aceitas no próprio SQLite.
 - Não há bot, WebSocket, cliente do jogo, leitura de arquivos de Minecraft, instalação de pacotes do jogo, alteração de mundo ou operação no Realm.
 

@@ -295,7 +295,11 @@ export function Editor({
   save,
   close,
   alert,
-}: { popup: Popup; close: () => void; alert: ReactNode } & Controls) {
+}: {
+  popup: Exclude<Popup, { type: "capture" }>;
+  close: () => void;
+  alert: ReactNode;
+} & Controls) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     ref.current?.showModal();
@@ -350,7 +354,7 @@ export function Editor({
             : { type: "goal", value: { ...p, name } },
         );
       case "item":
-        return save({ type: "item", value: { ...i, name } });
+        return save({ type: "item", value: { ...i, name, origin: "Manual" } });
       case "rename":
         return save({ type: "rename", name });
       case "remove":

@@ -12,7 +12,7 @@ O navegador carrega o build do Vite pelo mesmo Fastify que atende a API. Um serv
 | packages/inventory | Totais, reservas, disponibilidade e faltas |
 | packages/survival | Dependências, prioridade, progresso e recomendação |
 | packages/knowledge | Receitas Bedrock com fontes e dicas identificadas |
-| packages/vision | Contrato de observação futura com valores desconhecidos anuláveis |
+| packages/vision | Localização de grade, OCR de dígitos, identificação visual e referências locais |
 | packages/integrations | Servidor MCP e adaptadores de ferramentas |
 
 Uma única instalação npm compartilha contratos. Node executa TypeScript diretamente. O SQLite nativo evita um módulo binário de terceiros e o SQL explícito cobre o esquema atual sem ORM. O banco abre em WAL com chaves estrangeiras ativas. A primeira migração usa `PRAGMA user_version` em transação. Um banco de versão superior é recusado. A aplicação sempre cria os registros de exemplo no primeiro uso do arquivo demo e nunca no perfil pessoal.
@@ -36,6 +36,12 @@ O percentual é a parte inteira de 100 vezes a fração de etapas concluídas. S
 ```
 
 Comandos `project`, `goal` e `item` recebem o objeto em `value`, com `id` para editar. `container` cria baú. `rename` recebe `name` e `remove` recebe `kind` e `id`. Os campos completos estão em [schema.ts](../packages/core/schema.ts). A gravação, o log e a resposta são produzidos dentro de uma transação imediata. Em conflito, HTTP 409. Dados inválidos retornam 400, origem recusada 403, corpo grande 413 e tipo incompatível 415.
+
+## Leitura de capturas
+
+A migração 002 acrescenta visual_references com remoção em cascata por ID e atualiza o diagnóstico. A imagem é transitória. A grade usa bordas repetidas em nove colunas, com correção manual. Cada posição é normalizada para 72 × 72. A identificação compara o resumo de cores com referências já confirmadas e usa regras de cor e distribuição espacial como alternativa. Os números são comparados com máscaras de dígitos em diferentes escalas. Ausência de número legível produz quantidade desconhecida.
+
+O comando capture recebe confirmed igual a true, containerId e slots. Cada pilha tem slot de 0 a 53, key, name, category, qty de 1 a 64 e signature opcional. A transação recusa posições duplicadas, reservas descobertas e revisão desatualizada. Agrupa pilhas por ID e substitui o saldo somente das chaves revisadas naquele local. A primeira assinatura selecionada de cada ID substitui a referência local se habilitada. Uma edição manual posterior registra origem Manual.
 
 ## Blueprint companion/1
 

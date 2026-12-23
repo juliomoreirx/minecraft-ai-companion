@@ -1,12 +1,25 @@
-// A future adapter returns unconfirmed observations only. No image route is enabled.
-export interface InventoryReader {
-  inspect(
-    image: Uint8Array,
-  ): Promise<
-    ReadonlyArray<{
-      key: string | null;
-      quantity: number | null;
-      confidence: number;
-    }>
-  >;
+import type { Item } from "../core/schema.ts";
+export type Label = Pick<Item, "key" | "name" | "category">;
+export type Reference = { key: string; signature: number[] };
+export type Grid = {
+  x: number;
+  y: number;
+  size: number;
+  rows: number;
+  gap: number;
+};
+export type Observation = {
+  slot: number;
+  thumbnail: string;
+  signature: number[];
+  occupied: boolean;
+  label: Label | null;
+  quantity: number | null;
+  reason: string;
+};
+export function rowY(g: Grid, row: number) {
+  return g.y + row * g.size + (row === 3 && g.rows === 4 ? g.gap : 0);
+}
+export function height(g: Grid) {
+  return g.rows * g.size + (g.rows === 4 ? g.gap : 0);
 }

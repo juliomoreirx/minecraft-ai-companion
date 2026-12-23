@@ -86,7 +86,20 @@ export const item = material
   })
   .refine((i) => i.reserved <= i.qty);
 export const container = z.strictObject({ name, location: name });
+const captureSlot = material.extend({
+  slot: z.int().min(0).max(53),
+  qty: z.int().min(1).max(64),
+  category: z.enum(categories),
+  signature: z.array(z.int().min(0).max(4095)).length(40).optional(),
+});
+export const capture = z.strictObject({
+  type: z.literal("capture"),
+  confirmed: z.literal(true),
+  containerId: id,
+  slots: z.array(captureSlot).min(1).max(54),
+});
 export const command = z.discriminatedUnion("type", [
+  capture,
   z.strictObject({ type: z.literal("project"), value: project }),
   z.strictObject({ type: z.literal("goal"), value: goal }),
   z.strictObject({ type: z.literal("item"), value: item }),

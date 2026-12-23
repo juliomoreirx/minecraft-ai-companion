@@ -50,7 +50,7 @@ it("separa perfis, migra e reabre sem duplicar", async () => {
   await app.close();
   const again = openStore(join(dir, "local.sqlite"));
   expect(again.snapshot().items[0].qty).toBe(32);
-  expect(again.snapshot().database.migration).toBe(1);
+  expect(again.snapshot().database.migration).toBe(2);
   again.close();
   const demo = openStore(join(dir, "demo.sqlite"), true);
   expect(demo.snapshot().revision).toBe(d.revision);
@@ -138,4 +138,52 @@ it("preserva blocos e desfaz alteração inválida", () => {
   expect(s.getBlueprint(id).project.x).toBe(2);
   expect(s.getBlueprint(id).project.materials[0].qty).toBe(1);
   s.close();
+});
+
+it("exige revisão, consolida pilhas e protege reservas em lote", async () => {
+  const { app, get, post } = start();
+  try {
+    await post({ type: "item", value: item });
+    const a = {
+      key: item.key,
+      name: item.name,
+      category: item.category,
+      qty: 5,
+      slot: 0,
+    };
+    const command = {
+      type: "capture",
+      confirmed: true,
+      containerId: 1,
+      slots: [a, { ...a, slot: 1 }],
+    };
+    expect((await post({ ...command, confirmed: false }, 1)).statusCode).toBe(
+      400,
+    );
+    expect((await post({ ...command, slots: [a, a] }, 1)).statusCode).toBe(409);
+    expect(
+      (
+        await post(
+          {
+            ...command,
+            slots: [
+              { ...a, key: "minecraft:coal" },
+              { ...a, slot: 1, qty: 1 },
+            ],
+          },
+          1,
+        )
+      ).statusCode,
+    ).toBe(409);
+    expect((await get()).items).toHaveLength(1);
+    for (const rev of [1, 2])
+      expect((await post(command, rev)).statusCode).toBe(200);
+    expect((await get()).items[0]).toMatchObject({
+      qty: 10,
+      origin: "Imagem",
+      reserved: 2,
+    });
+  } finally {
+    await app.close();
+  }
 });

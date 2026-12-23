@@ -116,6 +116,12 @@ export function openStore(file: string, demo = false) {
       goals: goals.map(compare),
       next: recommend(goals)?.id,
       items,
+      references: rows<{ key: string; signature: string }>(
+        "SELECT key,signature FROM visual_references",
+      ).map((r) => ({
+        key: r.key,
+        signature: JSON.parse(r.signature) as number[],
+      })),
       stock: summarize(
         items,
         active.flatMap((p) => p.materials),
@@ -255,10 +261,79 @@ export function openStore(file: string, demo = false) {
         (p.id ? "atualizado" : "criado") +
         " • " +
         p.name;
+    } else if (c.type === "capture") {
+      const dest = db
+        .prepare("SELECT name FROM storage_containers WHERE id=?")
+        .get(c.containerId);
+      if (!dest) throw new Conflict("Local de destino ausente.");
+      const seen = new Set<number>();
+      const groups = new Map<string, (typeof c.slots)[number]>();
+      for (const row of c.slots) {
+        if (seen.has(row.slot))
+          throw new Conflict("Posição duplicada na captura.");
+        seen.add(row.slot);
+        const entry = groups.get(row.key);
+        if (entry) {
+          if (entry.name !== row.name || entry.category !== row.category)
+            throw new Conflict(
+              "Confira o nome e a categoria das pilhas de " + row.key,
+            );
+          entry.qty += row.qty;
+        } else groups.set(row.key, { ...row });
+      }
+      for (const i of groups.values()) {
+        const prior = db
+          .prepare(
+            "SELECT reserved FROM storage_items WHERE key=? AND containerId=?",
+          )
+          .get(i.key, c.containerId);
+        if (Number(prior?.reserved ?? 0) > i.qty)
+          throw new Conflict(
+            "Quantidade abaixo da reserva de " + i.name + ". Revise o estoque.",
+          );
+        const existing = db
+          .prepare("SELECT name,category FROM inventory_items WHERE key=?")
+          .get(i.key);
+        if (
+          existing &&
+          (existing.name !== i.name || existing.category !== i.category)
+        )
+          throw new Conflict(
+            "Use o nome e categoria cadastrados para " + i.key,
+          );
+        if (!existing)
+          run(
+            "INSERT INTO inventory_items VALUES(?,?,?)",
+            i.key,
+            i.name,
+            i.category,
+          );
+        run(
+          "INSERT INTO storage_items(key,containerId,qty,reserved,origin,updated) VALUES(?,?,?,0,'Imagem',?) ON CONFLICT(containerId,key) DO UPDATE SET qty=excluded.qty,origin=excluded.origin,updated=excluded.updated",
+          i.key,
+          c.containerId,
+          i.qty,
+          date,
+        );
+        if (i.signature)
+          run(
+            "INSERT INTO visual_references VALUES(?,?) ON CONFLICT(key) DO UPDATE SET signature=excluded.signature",
+            i.key,
+            JSON.stringify(i.signature),
+          );
+      }
+      message =
+        "Captura revisada • " +
+        dest.name +
+        " • " +
+        groups.size +
+        " tipo(s), " +
+        c.slots.length +
+        " pilha(s)";
     } else if (c.type === "item") {
       const i = c.value;
       if (i.origin !== "Manual")
-        throw new Conflict("Somente registros manuais estão disponíveis.");
+        throw new Conflict("Use a revisão de captura para registrar imagens.");
       if (
         !db
           .prepare("SELECT id FROM storage_containers WHERE id=?")
@@ -365,7 +440,7 @@ export function openStore(file: string, demo = false) {
     return id;
   }
   atomic(() => {
-    if (version() > 1)
+    if (version() > 2)
       throw new Conflict("Migração mais recente que o aplicativo.");
     if (!version()) {
       db.exec(readFileSync(new URL("./001.sql", import.meta.url), "utf8"));
@@ -384,6 +459,8 @@ export function openStore(file: string, demo = false) {
       }
       db.exec("PRAGMA user_version=1");
     }
+    if (version() === 1)
+      db.exec(readFileSync(new URL("./002.sql", import.meta.url), "utf8"));
   });
   return {
     close: () => db.close(),

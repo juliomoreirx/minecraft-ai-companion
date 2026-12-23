@@ -1,6 +1,6 @@
-# Minecraft AI Companion · Fase 1
+# Minecraft AI Companion · Fase 2
 
-Aplicação local independente para planejar construções, organizar baús e acompanhar objetivos de sobrevivência no Bedrock. Funciona com o jogo fechado. Todos os registros do jogador são manuais. A recomendação de objetivo usa prioridade e dependências.
+Aplicação local independente para planejar construções, organizar baús e acompanhar objetivos de sobrevivência no Bedrock. Funciona com o jogo fechado. Você pode digitar os registros ou revisar sugestões de uma captura. A recomendação de objetivo usa prioridade e dependências.
 
 ![Visão geral com o perfil de demonstração](docs/dashboard.png)
 
@@ -15,6 +15,16 @@ Na primeira visita, o perfil **Dados de exemplo** contém um cenário editável.
 3. Em **Inventário → Balanço de materiais**, confira a demanda conjunta de projetos e objetivos em aberto. Concluir um plano retira essa demanda do balanço. Atualize o estoque manualmente após gastar itens.
 4. Em **Sobrevivência**, crie objetivos com pelo menos uma tarefa. Use a categoria Fazenda para plantações. Selecione pré-requisitos antes de começar. Registre armaduras, ferramentas e equipamentos na aba Equipamentos. A aba Receitas e dicas distingue receitas confirmadas de sugestões.
 5. Use o botão de atualização do topo após mudanças em outra aba ou via MCP. O sistema rejeita edições feitas sobre uma revisão antiga.
+
+## Leitura de capturas
+
+1. Em **Inventário → Ler captura**, selecione a mochila ou um baú previamente cadastrado. Selecione a grade correspondente. Cole com Ctrl+V, arraste ou escolha PNG/JPEG de até 12 MB e 16 MP.
+2. Alinhe a grade sobre **uma área por vez**. Para corrigir o encaixe, arraste a grade e o canto inferior direito ou ajuste os campos numéricos. Prefira a interface clássica sem texto sobre os itens.
+3. Clique em **Ler itens**. Inclua posições ignoradas ou remova falsos positivos clicando nas miniaturas. Confira os IDs, categorias e quantidades. Informe 1 quando houver uma unidade sem número visível.
+4. **Revisar totais** agrupa as pilhas do mesmo ID. Se a foto for parcial, confira se o total cobre todas as pilhas desse item no local. O valor revisado substitui o anterior. Itens ausentes e reservas permanecem intactos.
+5. Opcionalmente, marque **Lembrar estes ícones** para guardar referências de cores. Confirme os valores e clique em **Confirmar e salvar**. Fechar antes dessa ação descarta a revisão.
+
+O leitor combina reconhecimento de dígitos e sugestões de 20 tipos de item por cor e forma. Texturas personalizadas, itens parecidos, brilho, escala e compressão podem induzir erros. É possível cadastrar outros IDs manualmente e lembrar suas referências. As capturas não saem do navegador.
 
 ## Instalação reproduzível
 
@@ -47,4 +57,4 @@ Cada perfil tem um arquivo SQLite separado, `data/local.sqlite` e `data/demo.sql
 - [Próximas etapas](docs/ROADMAP.md)
 - [Auditoria e validação](docs/VALIDATION.md) · [Tela móvel](docs/mobile.png)
 
-Sem leitura automática de imagens, geração por modelo, importação de mundos ou exportação Bedrock nesta versão. A ilustração do vale é original e decorativa. Não representa uma captura do seu mundo.
+Sem geração por modelo, importação de mundos ou exportação Bedrock nesta versão. A ilustração do vale é original e decorativa. Não representa uma captura do seu mundo.

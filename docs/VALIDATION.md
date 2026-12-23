@@ -1,3 +1,9 @@
+# Fase 2 · Capturas
+
+Build 1.1.0 concluído. Migração 002 aplicada aos perfis locais. Nove testes Vitest aprovados, incluindo o lote com confirmação, duplicidade, reserva, rollback e reenvio. Os três fluxos anteriores passaram no Chrome. O novo fluxo de captura passou após corrigir a permissão de prévia local e a identificação de cores com luminosidade parecida.
+
+A imagem sintética em memória representou uma grade de baú com uma pilha de 64. A interface sugeriu diamante, permitiu corrigir a quantidade para 42, fez zero gravações até a revisão e um único POST após confirmação. Não houve teste com capturas reais do jogador ou medição de precisão. Os resultados abaixo referem-se à versão anterior.
+
 # Relatório da Fase 1
 
 Execução em 22/12/2026 no Windows 11 Pro x64, build 26300. **8 testes Vitest passaram e 3 fluxos Playwright passaram em cada um dos dois navegadores.** São 11 cenários automatizados distintos e 14 execuções aprovadas na rodada final.

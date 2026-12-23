@@ -154,3 +154,75 @@ test("navegação móvel sem transbordamento", async ({ page }) => {
     ).toBeLessThanOrEqual(375);
   }
 });
+
+test("captura local de baú, reconhecimento, correção e confirmação", async ({
+  page,
+}) => {
+  const { nav, button, dialog } = ui(page);
+  await nav("Inventário");
+  const png = await page.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = 648;
+    c.height = 216;
+    const ctx = c.getContext("2d")!;
+    for (let i = 0; i < 27; i++) {
+      const x = (i % 9) * 72,
+        y = Math.floor(i / 9) * 72;
+      ctx.fillStyle = "#444";
+      ctx.fillRect(x, y, 72, 72);
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(x + 4, y + 4, 68, 68);
+      ctx.fillStyle = "#8b8b8b";
+      ctx.fillRect(x + 4, y + 4, 64, 64);
+    }
+    ctx.fillStyle = "#15d6df";
+    ctx.beginPath();
+    ctx.moveTo(32, 9);
+    ctx.lineTo(61, 31);
+    ctx.lineTo(32, 62);
+    ctx.lineTo(8, 31);
+    ctx.fill();
+    ctx.fillStyle = "white";
+    [
+      [6, 8, 16, 30, 17, 17, 14],
+      [2, 6, 10, 18, 31, 2, 2],
+    ].forEach((glyph, k) =>
+      glyph.forEach((bits, j) => {
+        for (let i = 0; i < 5; i++)
+          if (bits & (16 >> i))
+            ctx.fillRect(24 + k * 24 + i * 4, 40 + j * 4, 4, 4);
+      }),
+    );
+    return c.toDataURL().split(",")[1];
+  });
+  let writes = 0;
+  page.on("request", (r) => {
+    if (r.method() === "POST") writes++;
+  });
+  await button("Ler captura");
+  await dialog
+    .getByLabel("Salvar em")
+    .selectOption({ label: "Baú de madeira" });
+  await dialog
+    .locator("input[type=file]")
+    .setInputFiles({
+      name: "grade.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(png, "base64"),
+    });
+  await button("Ler itens");
+  await expect(
+    dialog.getByLabel("ID da posição 1", { exact: true }),
+  ).toHaveValue("minecraft:diamond");
+  await expect(dialog.getByLabel("Qtd.")).toHaveValue("64");
+  await dialog.getByLabel("Qtd.").fill("42");
+  await button("Revisar totais");
+  expect(writes).toBe(0);
+  await expect(dialog.getByText("Confirmar e salvar")).toBeDisabled();
+  await dialog.getByLabel(/Conferi o local/).check();
+  await button("Confirmar e salvar");
+  await expect(
+    page.getByRole("row").filter({ hasText: "Diamante" }),
+  ).toContainText("Imagem");
+  expect(writes).toBe(1);
+});

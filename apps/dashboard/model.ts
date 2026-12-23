@@ -8,6 +8,7 @@ import type {
 export type { State, Goal, Project, Item, Command };
 export type Plan = State["projects"][number] | State["goals"][number];
 export type Popup =
+  | { type: "capture" }
   | { type: "project"; value?: Project }
   | { type: "item"; value?: Item }
   | { type: "goal"; value?: Goal }

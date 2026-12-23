@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import {
+  ScanLine,
   BookOpen,
   Database,
   Edit3,
@@ -250,7 +251,16 @@ export function Inventory({
               : "Inventory Manager"}
           </p>
         </div>
-        <div className="actions">
+        <div className="actions stock-actions">
+          {!gear && (
+            <button
+              className="secondary"
+              onClick={() => open({ type: "capture" })}
+            >
+              <ScanLine />
+              Ler captura
+            </button>
+          )}
           {!gear && (
             <button
               className="secondary"
