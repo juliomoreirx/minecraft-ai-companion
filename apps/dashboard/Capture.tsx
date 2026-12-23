@@ -546,9 +546,11 @@ export function Capture({
                     </label>
                     <small className={valid(r) ? "" : "warn"}>
                       {r.reason} ·{" "}
-                      {r.quantity === null
-                        ? "Sem número legível"
-                        : "Leitura inicial " + r.quantity}
+                      {r.inferredUnit
+                        ? "1 sugerido pelo tipo do item"
+                        : r.quantity === null
+                          ? "Sem número legível"
+                          : "Leitura inicial " + r.quantity}
                       {r.key &&
                         r.name &&
                         active.some(

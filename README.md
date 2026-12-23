@@ -32,7 +32,7 @@ A leitura tenta reconhecer a grade aproximadamente a cada 750 ms. Duas observaç
 4. **Revisar totais** agrupa as pilhas do mesmo ID. Se a foto for parcial, confira se o total cobre todas as pilhas desse item no local. O valor revisado substitui o anterior. Itens ausentes e reservas permanecem intactos.
 5. Opcionalmente, marque **Lembrar estes ícones** para guardar referências de cores. Confirme os valores e clique em **Confirmar e salvar**. Fechar antes dessa ação descarta a revisão.
 
-O leitor combina reconhecimento de dígitos e sugestões de 20 tipos de item por cor e forma. Texturas personalizadas, itens parecidos, brilho, escala e compressão podem induzir erros. É possível cadastrar outros IDs manualmente e lembrar suas referências. As capturas não saem do navegador.
+O leitor reconhece dígitos e sugere 36 tipos de item por cor e forma. Para alguns itens que não se empilham, como uma picareta de diamante, a revisão sinaliza quando o leitor deduziu uma unidade pelo tipo. Para os demais, confirme a quantidade se o número estiver ausente. Texturas personalizadas, itens parecidos, brilho, escala e compressão podem induzir erros. É possível cadastrar outros IDs manualmente e lembrar suas referências. As capturas não saem do navegador.
 
 ## Instalação reproduzível
 

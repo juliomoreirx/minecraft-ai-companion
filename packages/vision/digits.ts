@@ -15,13 +15,17 @@ const font = [
   [14, 17, 1, 14, 1, 17, 14],
   [14, 17, 16, 30, 17, 17, 14],
   [14, 17, 17, 15, 1, 17, 14],
+  [14, 17, 1, 6, 8, 17, 31],
+  [14, 17, 1, 6, 1, 17, 14],
+  [2, 5, 9, 17, 31, 1, 1],
 ];
-const value = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 2, 3, 6, 9];
+const value = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 2, 3, 6, 9, 2, 3, 4];
 export function digits(data: Uint8ClampedArray, n: number) {
   const white = new Uint8Array(n * n);
   for (let i = 0; i < white.length; i++)
     white[i] =
-      Math.min(data[4 * i], data[4 * i + 1], data[4 * i + 2]) > 222 ? 1 : 0;
+      // Chroma subsampling bleeds saturated icon colours into white digits.
+      Math.min(data[4 * i], data[4 * i + 1], data[4 * i + 2]) > 198 ? 1 : 0;
   const sample = (x: number, y: number) =>
     white[Math.floor(y) * n + Math.floor(x)] || 0;
   function read(x: number, y: number, scale: number) {

@@ -67,15 +67,25 @@ export function playerGrid(frame: ImageData): Grid | null {
         if (edges[k] || edges[k - 1] || edges[k + 1]) down[y]++;
       }
       for (let j = 0; j < 9; j++) {
-        const k = 4 * (y * w + Math.round(x + (j + 0.5) * s));
-        if (neutral(k) && neutral(k - 4 * w) && data[k - 4 * w] - data[k] > 42)
-          across[y]++;
+        // Numbers can cover the centre and right of a slot's lower rim.
+        let hits = 0;
+        for (const offset of [0.14, 0.25, 0.5, 0.66, 0.83]) {
+          const k = 4 * (y * w + Math.round(x + (j + offset) * s));
+          if (
+            neutral(k) &&
+            neutral(k - 4 * w) &&
+            data[k - 4 * w] - data[k] > 42
+          )
+            hits++;
+        }
+        if (hits >= 2) across[y]++;
       }
     }
     // Reject chest/crafting lists with extra full rows of matching slots.
     const full = (y: number) => y >= 0 && y < h && down[Math.round(y)] >= 6;
     const band = (y: number) =>
-      [0.18, 0.34, 0.5, 0.66, 0.82].filter((k) => full(y + k * s)).length;
+      // The stack count can extend over the right bevel from row 10 of 18.
+      [0.12, 0.25, 0.38, 0.5, 0.8].filter((k) => full(y + k * s)).length;
     const rim = (y: number) =>
       Math.max(
         across[Math.round(y)] || 0,

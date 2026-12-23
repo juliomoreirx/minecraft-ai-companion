@@ -14,6 +14,21 @@ const known: Record<string, [string, Item["category"]]> = {
   stick: ["Graveto", "Recursos"],
   diamond_pickaxe: ["Picareta de diamante", "Ferramentas"],
   diamond_sword: ["Espada de diamante", "Equipamentos"],
+  diamond_hoe: ["Enxada de diamante", "Ferramentas"],
+  diamond_shovel: ["Pá de diamante", "Ferramentas"],
+  crafting_table: ["Bancada de trabalho", "Blocos"],
+  white_bed: ["Cama branca", "Blocos"],
+  furnace: ["Fornalha", "Blocos"],
+  raw_gold: ["Ouro bruto", "Recursos"],
+  golden_chestplate: ["Peitoral de ouro", "Armaduras"],
+  leather: ["Couro", "Recursos"],
+  rotten_flesh: ["Carne podre", "Alimentos"],
+  cooked_beef: ["Bife", "Alimentos"],
+  cooked_chicken: ["Frango assado", "Alimentos"],
+  cobblestone_wall: ["Muro de pedregulho", "Blocos"],
+  cobbled_deepslate: ["Ardósia pedregosa", "Blocos"],
+  cobbled_deepslate_wall: ["Muro de ardósia pedregosa", "Blocos"],
+  gravel: ["Cascalho", "Blocos"],
   stone: ["Pedra", "Blocos"],
   cobblestone: ["Pedregulho", "Blocos"],
   oak_planks: ["Tábuas de carvalho", "Blocos"],
@@ -107,6 +122,16 @@ export function identify(
     bsum = 0,
     sq = 0;
   let interior = 0;
+  // Spatial cues above the stack count, independent of the slot or inventory.
+  let upperLeft = 0,
+    upperRight = 0,
+    lowerRight = 0,
+    metal = 0,
+    head = 0,
+    blade = 0,
+    guard = 0,
+    highlights = 0,
+    warmTop = 0;
   const colors: number[] = [];
   for (let y = 0.1; y < 0.9; y += 0.04)
     for (let x = 0.1; x < 0.9; x += 0.04) {
@@ -131,6 +156,17 @@ export function identify(
       )
         continue;
       fg++;
+      if (x < 0.42 && y < 0.26) upperLeft++;
+      if (x > 0.58 && y < 0.26) upperRight++;
+      if (x > 0.66 && y > 0.34) lowerRight++;
+      if (x > 0.5 && x < 0.75 && y < 0.29 && r > g + 24) warmTop++;
+      if (r > 210 && g > 210 && b > 135) highlights++;
+      if (b > r + 28 && g > r + 30) {
+        metal++;
+        if (x < 0.57 && y < 0.32) head++;
+        if (x > 0.7 && y > 0.37) blade++;
+        if (x < 0.38) guard++;
+      }
       if (x > 0.2 && x < 0.8 && y > 0.2 && y < 0.8) interior++;
 
       rsum += r;
@@ -174,19 +210,80 @@ export function identify(
   const solid = fg > total * 0.74;
   let id = "";
   if (occupied) {
-    if (cyan > 12 && brown > 6)
-      id = top > body * 1.45 ? "diamond_pickaxe" : "diamond_sword";
-    else if (cyan > fg * 0.21) id = "diamond";
+    if (
+      metal > 20 &&
+      cyan > 8 &&
+      fg < total * 0.56 &&
+      contrast > 32 &&
+      dark > 7
+    ) {
+      if (guard > 7 && upperRight > 9) id = "diamond_sword";
+      else if (head > 6) id = blade > 7 ? "diamond_pickaxe" : "diamond_hoe";
+      else if (blade > 6 && upperLeft < 4) id = "diamond_shovel";
+    } else if (cyan > fg * 0.21) id = "diamond";
     else if (leaves > 28 && brown > 25) id = "grass_block";
     else if (green > fg * 0.27) id = "emerald";
     else if (gold > fg * 0.2 && green > 5) id = "carrot";
-    else if (gold > fg * 0.25) id = "gold_ingot";
-    else if (red > fg * 0.32) id = green > 1 || r > 170 ? "apple" : "redstone";
+    else if (gold > fg * 0.25) {
+      if (
+        solid &&
+        contrast > 55 &&
+        warmTop < 7 &&
+        upperLeft > 15 &&
+        upperRight > 15
+      )
+        id = "golden_chestplate";
+      else if (solid && highlights > 15 && warmTop > 8) id = "raw_gold";
+      else id = "gold_ingot";
+    } else if (
+      solid &&
+      brown > fg * 0.5 &&
+      dark > 25 &&
+      warmTop > 12 &&
+      contrast > 35
+    )
+      id = "crafting_table";
+    else if (brown > fg * 0.56 && contrast > 25 && fg > total * 0.4 && !solid) {
+      if (upperLeft < 5 && body > top && warmTop > 8 && r > 112)
+        id = "rotten_flesh";
+      else if (upperLeft < 5 && body > top && warmTop < 7 && r < 125)
+        id = "cooked_beef";
+      else if (upperLeft > 9 && warmTop > 9 && r > 155 && g > 100 && b > 72)
+        id = "cooked_chicken";
+      else if (
+        upperLeft > 9 &&
+        upperRight > 8 &&
+        top > body * 1.35 &&
+        g < 100 &&
+        contrast > 35
+      )
+        id = "leather";
+    } else if (red > fg * 0.32)
+      id = green > 1 || r > 170 ? "apple" : "redstone";
     else if (blue > fg * 0.3) id = "lapis_lazuli";
     else if (purple > fg * 0.2 && r < 66) id = "obsidian";
-    else if (dark > fg * 0.55 && gray > fg * 0.55) id = "coal";
+    else if (
+      gray > fg * 0.86 &&
+      fg > total * 0.5 &&
+      upperLeft < 4 &&
+      upperRight > 13 &&
+      lowerRight > 12
+    )
+      id = r < 68 ? "cobbled_deepslate_wall" : "cobblestone_wall";
+    else if (dark > fg * 0.55 && gray > fg * 0.75) {
+      if (fg < total * 0.56 && upperRight < 6) id = "coal";
+      else if (fg > total * 0.65 && contrast > 14 && b > r + 1.5)
+        id = "cobbled_deepslate";
+    } else if (light > fg * 0.48 && brown > 7 && upperLeft < 4 && contrast > 35)
+      id = "white_bed";
     else if (light > fg * 0.29 && gray > fg * 0.55) id = "iron_ingot";
-    else if (solid && gray > fg * 0.75 && r > 65 && r < 157)
+    else if (gray > fg * 0.9 && fg > total * 0.5 && r > 65 && r < 135) {
+      if (contrast > 30 && dark < fg * 0.3) id = "cobblestone";
+      else if (contrast > 26 && dark > fg * 0.3 && b >= r && light < 2)
+        id = "furnace";
+      else if (r > b + 2 && top < body * 0.75 && contrast > 20) id = "gravel";
+      else if (solid && contrast <= 25) id = "stone";
+    } else if (solid && gray > fg * 0.75 && r > 65 && r < 157)
       id = contrast > 25 ? "cobblestone" : "stone";
     else if (solid && r > g * 1.4 && b > g * 0.72) id = "netherrack";
     else if (solid && r > 167 && g > 153 && b > 95 && b < g * 0.86) id = "sand";

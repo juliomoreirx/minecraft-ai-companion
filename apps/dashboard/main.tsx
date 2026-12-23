@@ -172,7 +172,7 @@ function App() {
         <div className="foot">
           <HardDrive size={18} />
           <span>
-            Armazenamento local<small>SQLite · v1.2.1</small>
+            Armazenamento local<small>SQLite · v1.2.2</small>
           </span>
         </div>
       </aside>

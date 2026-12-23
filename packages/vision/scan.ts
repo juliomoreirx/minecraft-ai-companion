@@ -179,6 +179,15 @@ export function fit(grid: Grid, img: HTMLImageElement) {
     ),
   };
 }
+// Only infer a missing unit for items that cannot be stacked.
+const single = new Set([
+  "minecraft:diamond_pickaxe",
+  "minecraft:diamond_sword",
+  "minecraft:diamond_hoe",
+  "minecraft:diamond_shovel",
+  "minecraft:golden_chestplate",
+  "minecraft:white_bed",
+]);
 export function scan(
   img: HTMLImageElement | HTMLCanvasElement,
   g: Grid,
@@ -203,11 +212,15 @@ export function scan(
     );
     const pixels = ctx.getImageData(0, 0, n, n).data;
     const item = identify(pixels, n, refs, labels);
+    const count = item.occupied ? digits(pixels, n) : null;
+    const inferredUnit =
+      count === null && !!item.label && single.has(item.label.key);
     return {
       ...item,
       slot,
       thumbnail: ctx.canvas.toDataURL(),
-      quantity: item.occupied ? digits(pixels, n) : null,
+      quantity: inferredUnit ? 1 : count,
+      inferredUnit,
     };
   });
 }

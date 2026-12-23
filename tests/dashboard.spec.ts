@@ -269,6 +269,27 @@ test("mochila ao vivo atualiza a prévia sem gravar e ignora uma segunda grade",
             ctx.fillStyle = "#15d6df";
             ctx.fillRect(x + 9, y + 7, 16, 20);
           }
+          // On Bedrock, a stack can obscure both the right and bottom bevels.
+          if (!row) {
+            ctx.fillStyle = "#303030";
+            ctx.fillRect(x + 12, y + 20, 24, 16);
+            ctx.fillStyle = "#fff";
+            [
+              [6, 8, 16, 30, 17, 17, 14],
+              [2, 5, 9, 17, 31, 1, 1],
+            ].forEach((glyph, digit) =>
+              glyph.forEach((bits, j) => {
+                for (let i = 0; i < 5; i++)
+                  if (bits & (16 >> i))
+                    ctx.fillRect(
+                      x + 12 + digit * 12 + i * 2,
+                      y + 20 + j * 2,
+                      2,
+                      2,
+                    );
+              }),
+            );
+          }
         }
     }
     draw();
@@ -300,6 +321,7 @@ test("mochila ao vivo atualiza a prévia sem gravar e ignora uma segunda grade",
     page.getByText("Aguardando a mochila aberta", { exact: true }),
   ).toBeVisible();
   await button("Revisar mochila");
+  await expect(dialog.getByLabel("Qtd.").first()).toHaveValue("64");
   await expect(
     dialog.getByLabel("ID da posição 1", { exact: true }),
   ).toHaveValue("minecraft:diamond");

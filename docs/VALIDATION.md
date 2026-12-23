@@ -1,3 +1,11 @@
+# Versão 1.2.2 · Inventário com pilhas no Bedrock
+
+Com autorização do jogador, a sessão no Minecraft for Windows v26.71 foi aberta pelo Xbox, na página do próprio jogo. A única amostra foi obtida com a mochila pessoal aberta no Realm pelo cliente oficial. O Companion permaneceu externo. Nenhum baú foi aberto. A captura temporária foi descartada.
+
+Na janela de 1392 × 795 com receitas abertas, os números cobriam partes das bordas. A leitura ao vivo rejeitava a grade e a leitura de imagem deslocava a seleção uma linha para cima. A nova busca amostra várias partes de cada borda. Os dois caminhos localizaram a grade em (679, 422) com células de 54 px e intervalo de 9 px.
+
+O painel recebeu uma reprodução local do quadro via vídeo em um navegador isolado com banco em memória. Das 36 posições, 26 estavam ocupadas e 10 vazias. Houve 24 sugestões de nome, 2 itens desconhecidos, 17 números lidos de acordo com a conferência visual, 6 unidades sugeridas pelo tipo e 3 quantidades em branco. A revisão abriu com 26 entradas e nenhum POST. A amostra serviu para calibração e não mede a precisão em outros inventários. O seletor de compartilhamento da janela real e mudanças de itens em tempo real não foram testados no Realm.
+
 # Versão 1.2.1 · Calibração com imagens do Bedrock
 
 Minecraft for Windows v26.71 em modo de avaliação. Mundo local Companion - Teste Local, Sobrevivência e dificuldade Pacífico, sem cheats nem entrada no Realm. Janela de 1398 × 795. Com receitas abertas, a grade começou em (682, 422). Com a mochila centralizada, em (457, 422). As células mediram 54 px e o intervalo antes da barra rápida, 9 px. São referências observadas. O algoritmo continua buscando a posição em cada quadro.

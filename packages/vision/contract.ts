@@ -17,6 +17,7 @@ export type Observation = {
   obscured?: boolean;
   label: Label | null;
   quantity: number | null;
+  inferredUnit?: boolean;
   reason: string;
 };
 export function rowY(g: Grid, row: number) {

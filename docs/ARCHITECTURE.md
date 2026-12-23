@@ -39,7 +39,7 @@ Comandos `project`, `goal` e `item` recebem o objeto em `value`, com `id` para e
 
 ## Leitura de capturas
 
-A migração 002 acrescenta visual_references com remoção em cascata por ID e atualiza o diagnóstico. A imagem é transitória. A grade usa bordas repetidas em nove colunas, com correção manual. Cada posição é normalizada para 72 × 72. A identificação compara o resumo de cores com referências já confirmadas e usa regras de cor e distribuição espacial como alternativa. Os números são comparados com máscaras de dígitos em diferentes escalas. Ausência de número legível produz quantidade desconhecida.
+A migração 002 acrescenta visual_references com remoção em cascata por ID e atualiza o diagnóstico. A imagem é transitória. A grade usa bordas repetidas em nove colunas, com correção manual. Cada posição é normalizada para 72 × 72. A identificação compara o resumo de cores com referências já confirmadas e usa regras de cor e distribuição espacial como alternativa. Os números são comparados com máscaras de dígitos em diferentes escalas. Sem número legível, apenas itens de uma lista de tipos não empilháveis recebem a sugestão de uma unidade. A revisão identifica essa inferência. As demais quantidades ficam em branco.
 
 O comando capture recebe confirmed igual a true, containerId e slots. Cada pilha tem slot de 0 a 53, key, name, category, qty de 1 a 64 e signature opcional. A transação recusa posições duplicadas, reservas descobertas e revisão desatualizada. Agrupa pilhas por ID e substitui o saldo somente das chaves revisadas naquele local. A primeira assinatura selecionada de cada ID substitui a referência local se habilitada. Uma edição manual posterior registra origem Manual.
 
