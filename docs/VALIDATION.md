@@ -1,3 +1,13 @@
+# Versão 1.2.1 · Calibração com imagens do Bedrock
+
+Minecraft for Windows v26.71 em modo de avaliação. Mundo local Companion - Teste Local, Sobrevivência e dificuldade Pacífico, sem cheats nem entrada no Realm. Janela de 1398 × 795. Com receitas abertas, a grade começou em (682, 422). Com a mochila centralizada, em (457, 422). As células mediram 54 px e o intervalo antes da barra rápida, 9 px. São referências observadas. O algoritmo continua buscando a posição em cada quadro.
+
+A busca genérica para prints começava uma linha acima e indicava itens inexistentes. O leitor de prints agora prioriza a mesma detecção geométrica do modo ao vivo. O realce verde sob o ponteiro era confundido com esmeralda. A nova versão suspende a atualização se a célula estiver encoberta e elimina falsos itens no entorno do ponteiro.
+
+No Chrome, o painel recebeu uma sequência reproduzida localmente com quadros reais da janela. Reconheceu a mochila vazia com 36 posições, detectou o ponteiro, voltou ao estado de espera quando o inventário fechou e retomou a leitura com a mochila centralizada. Nenhuma gravação foi enviada. Build, 9 testes Vitest e 5 fluxos Playwright aprovados.
+
+Limites do ensaio — o seletor de compartilhamento do navegador não foi acionado no jogo. A mochila estava vazia. A identificação de materiais e o OCR de quantidades em pilhas reais ainda precisam de amostras. As imagens de calibração não foram incluídas no repositório.
+
 # Versão 1.2.0 · Leitura ao vivo
 
 Build concluído, 9 testes Vitest e 5 fluxos Playwright no Chrome aprovados. A nova verificação usou um fluxo de vídeo sintético via canvas, com seletor de janela substituído somente no teste. Detectou a mochila, ignorou uma tela com uma grade adicional de baú, abriu a revisão da última leitura, parou a faixa de vídeo e não enviou gravações. Não houve abertura do jogo, conexão ao Realm, autorização real de compartilhamento ou calibração com a janela do jogador.

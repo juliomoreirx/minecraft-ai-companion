@@ -7,12 +7,14 @@ export type Grid = {
   size: number;
   rows: number;
   gap: number;
+  estimated?: boolean;
 };
 export type Observation = {
   slot: number;
   thumbnail: string;
   signature: number[];
   occupied: boolean;
+  obscured?: boolean;
   label: Label | null;
   quantity: number | null;
   reason: string;

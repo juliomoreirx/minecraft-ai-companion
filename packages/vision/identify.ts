@@ -58,6 +58,35 @@ export function identify(
         }
       signature.push(((c[0] >> 8) << 8) | ((c[1] >> 8) << 4) | (c[2] >> 8));
     }
+  // Bedrock highlights a hovered slot with a white upper/left rim and green fill.
+  // The highlight and the mouse can mask the icon. Never learn them as an item.
+  let brightRim = 0,
+    greenFill = 0;
+  for (const v of [0.16, 0.32, 0.5, 0.68, 0.84]) {
+    for (const index of [pixel(0.028, v), pixel(v, 0.028)]) {
+      if (Math.min(data[index], data[index + 1], data[index + 2]) > 185)
+        brightRim++;
+    }
+    for (const index of [
+      pixel(0.12, v),
+      pixel(0.88, v),
+      pixel(v, 0.12),
+      pixel(v, 0.88),
+    ]) {
+      const r = data[index],
+        g = data[index + 1],
+        b = data[index + 2];
+      if (g > 140 && g > r + 28 && g > b + 18) greenFill++;
+    }
+  }
+  if (brightRim >= 5 && greenFill >= 4)
+    return {
+      signature,
+      occupied: false,
+      label: null,
+      reason: "Cursor sobre a posição",
+      obscured: true,
+    };
   let total = 0,
     fg = 0,
     cyan = 0,
@@ -77,6 +106,7 @@ export function identify(
     gsum = 0,
     bsum = 0,
     sq = 0;
+  let interior = 0;
   const colors: number[] = [];
   for (let y = 0.1; y < 0.9; y += 0.04)
     for (let x = 0.1; x < 0.9; x += 0.04) {
@@ -88,8 +118,21 @@ export function identify(
       const spread = Math.max(r, g, b) - Math.min(r, g, b);
       total++;
       colors.push(r, g, b);
-      if (spread <= 9 && r >= 128 && r <= 155) continue;
+      // Ignore the low-contrast blue pointer halo on the neutral background.
+      if (
+        (spread <= 12 && r >= 125 && r <= 155) ||
+        (r >= 95 &&
+          r <= 145 &&
+          g >= 129 &&
+          g <= 154 &&
+          b >= g &&
+          b <= 194 &&
+          r <= g)
+      )
+        continue;
       fg++;
+      if (x > 0.2 && x < 0.8 && y > 0.2 && y < 0.8) interior++;
+
       rsum += r;
       gsum += g;
       bsum += b;
@@ -108,7 +151,8 @@ export function identify(
       if (y < 0.34) top++;
       if (y > 0.42) body++;
     }
-  const occupied = Math.max(...colors) - Math.min(...colors) > 26 && fg > 7;
+  const occupied =
+    Math.max(...colors) - Math.min(...colors) > 26 && fg > 7 && interior >= 4;
   const matches = refs
     .map((r) => ({ ...r, d: distance(signature, r.signature) }))
     .sort((a, b) => a.d - b.d);

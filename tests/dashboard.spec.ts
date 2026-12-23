@@ -240,7 +240,9 @@ test("mochila ao vivo atualiza a prévia sem gravar e ignora uma segunda grade",
     canvas.width = 960;
     canvas.height = 600;
     const ctx = canvas.getContext("2d")!;
-    let chest = false;
+    let chest = false,
+      hover = false;
+    window.addEventListener("hover", () => (hover = true));
     window.addEventListener("chest", () => (chest = true));
     function draw() {
       ctx.fillStyle = "#263443";
@@ -250,13 +252,19 @@ test("mochila ao vivo atualiza a prévia sem gravar e ignora uma segunda grade",
       for (let row = chest ? -3 : 0; row < 4; row++)
         for (let col = 0; col < 9; col++) {
           const x = 318 + col * 36,
-            y = 320 + row * 36 + (row === 3 ? 8 : row < 0 ? -48 : 0);
+            y = 320 + row * 36 + (row === 3 ? 6 : row < 0 ? -48 : 0);
           ctx.fillStyle = "#444";
           ctx.fillRect(x, y, 36, 36);
           ctx.fillStyle = "#fff";
           ctx.fillRect(x + 2, y + 2, 34, 34);
           ctx.fillStyle = "#8b8b8b";
           ctx.fillRect(x + 2, y + 2, 32, 32);
+          if (hover && row === 1 && col === 3) {
+            ctx.fillStyle = "#fff";
+            ctx.fillRect(x, y, 36, 36);
+            ctx.fillStyle = "#64ac54";
+            ctx.fillRect(x + 2, y + 2, 32, 32);
+          }
           if (!row && !col) {
             ctx.fillStyle = "#15d6df";
             ctx.fillRect(x + 9, y + 7, 16, 20);
@@ -282,6 +290,10 @@ test("mochila ao vivo atualiza a prévia sem gravar e ignora uma segunda grade",
   await button("Conectar janela");
   await expect(
     page.getByText("Mochila visível", { exact: true }),
+  ).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event("hover")));
+  await expect(
+    page.getByText("Afaste o cursor dos itens para concluir a leitura"),
   ).toBeVisible();
   await page.evaluate(() => window.dispatchEvent(new Event("chest")));
   await expect(

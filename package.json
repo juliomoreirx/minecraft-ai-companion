@@ -1,6 +1,6 @@
 {
   "name": "minecraft-ai-companion",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Companion local para Minecraft Bedrock",
   "scripts": {
     "test": "vitest run tests/domain.test.ts tests/api.test.ts tests/mcp.test.ts",

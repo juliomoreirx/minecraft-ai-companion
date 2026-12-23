@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Radio, Square, ClipboardCheck, MonitorPlay } from "lucide-react";
-import { playerGrid, readingKey } from "../../packages/vision/live";
+import { frameSize, playerGrid, readingKey } from "../../packages/vision/live";
 import { catalog } from "../../packages/vision/identify";
 import { scan } from "../../packages/vision/scan";
 import type { Observation } from "../../packages/vision/contract";
@@ -126,13 +126,7 @@ export function Live({ s, open }: Pick<Controls, "s" | "open">) {
           }
           stalled = 0;
           frameTime = video.currentTime;
-          const scale = Math.min(
-            1,
-            1280 / video.videoWidth,
-            800 / video.videoHeight,
-          );
-          const w = Math.floor(video.videoWidth * scale),
-            h = Math.floor(video.videoHeight * scale);
+          const { w, h } = frameSize(video.videoWidth, video.videoHeight);
           if (w < 162 || h < 110) {
             pending = "";
             setStatus("Amplie a janela do Minecraft");
@@ -160,6 +154,11 @@ export function Live({ s, open }: Pick<Controls, "s" | "open">) {
             ...data.items,
             ...catalog,
           ]);
+          if (rows.some((r) => r.obscured)) {
+            pending = "";
+            setStatus("Afaste o cursor dos itens para concluir a leitura");
+            return;
+          }
           const key = readingKey(rows);
           if (pending !== key) {
             pending = key;

@@ -1,3 +1,4 @@
+import { playerGrid, frameSize } from "./live";
 import { digits } from "./digits";
 import { identify } from "./identify";
 import {
@@ -56,12 +57,29 @@ export function locate(
   rows: number,
   lower: boolean,
 ): Grid {
-  const scale = Math.min(1, 1050 / img.width, 850 / img.height);
-  const w = Math.round(img.width * scale),
-    h = Math.round(img.height * scale);
+  const { w, h } = frameSize(img.width, img.height);
+  const scale = w / img.width;
   const ctx = canvas(w, h);
   ctx.drawImage(img, 0, 0, w, h);
-  const data = ctx.getImageData(0, 0, w, h).data;
+  const frame = ctx.getImageData(0, 0, w, h);
+  // A recipe/armor panel can look like a row of slots to a generic edge search.
+  // Match the spaced hotbar before falling back to adjustable alignment.
+  if (lower && [1, 3, 4].includes(rows)) {
+    const bag = playerGrid(frame);
+    if (bag) {
+      return fit(
+        {
+          rows,
+          x: bag.x / scale,
+          y: ((rows === 1 ? rowY(bag, 3) : bag.y) * img.height) / h,
+          size: bag.size / scale,
+          gap: rows === 4 ? (bag.gap * img.height) / h : 0,
+        },
+        img,
+      );
+    }
+  }
+  const { data } = frame;
   const vertical = new Float64Array(w),
     horizontal = new Float64Array(h);
   const edge = (a: number, b: number) => {
@@ -113,7 +131,7 @@ export function locate(
       const k = (y * w + x) * 4;
       horizontal[y] += edge(k, k - w * 4);
     }
-  const gap = rows === 4 ? (size * 4) / 18 : 0;
+  const gap = rows === 4 ? (size * 3) / 18 : 0;
   let top = Math.max(0, (h - size * rows - gap) / 2),
     best = 0;
   for (let y = 0; y <= h - rows * size - gap + 1; y++) {
@@ -132,6 +150,7 @@ export function locate(
   }
   return fit(
     {
+      estimated: lower && rows === 4,
       size: size / scale,
       x: left / scale,
       y: top / scale,

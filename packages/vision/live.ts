@@ -1,5 +1,10 @@
 import type { Grid, Observation } from "./contract";
 
+// Keep native pixel boundaries on typical Bedrock windows. Bound analysis cost on larger monitors.
+export function frameSize(width: number, height: number) {
+  const scale = Math.min(1, 1600 / width, 900 / height);
+  return { w: Math.floor(width * scale), h: Math.floor(height * scale) };
+}
 // Use only the grey slot borders. Reject ambiguous layouts before recognizing icons.
 // The player grid has three adjoining rows, a spacer, then a separate nine-slot bar.
 export function playerGrid(frame: ImageData): Grid | null {
@@ -110,7 +115,7 @@ export function playerGrid(frame: ImageData): Grid | null {
           if (full(end - d)) matches++;
           if (!full(end + d)) matches++;
         }
-        const value = matches - Math.abs(gap - (s * 4) / 18) * 0.28;
+        const value = matches - Math.abs(gap - (s * 3) / 18) * 0.28;
         if (value > gapScore) {
           gapScore = value;
           bestGap = gap;

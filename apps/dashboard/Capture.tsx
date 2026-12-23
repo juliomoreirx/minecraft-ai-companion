@@ -259,7 +259,7 @@ export function Capture({
         name: r.name,
         category: r.category,
         qty: +r.qty,
-        ...(remember ? { signature: r.signature } : {}),
+        ...(remember && !r.obscured ? { signature: r.signature } : {}),
       })),
     });
   }
@@ -374,6 +374,13 @@ export function Capture({
                 <div className="capture-preview">
                   <Overlay g={grid} img={img} change={set} />
                 </div>
+                {grid.estimated && (
+                  <small className="warn">
+                    Não detectei a mochila completa. Use uma imagem com as 3
+                    linhas e a barra rápida visíveis ou ajuste a grade
+                    manualmente.
+                  </small>
+                )}
                 <small>
                   Arraste a grade sobre os itens. Mova o canto verde para
                   ajustar a largura. Confira o alinhamento antes de ler.
@@ -435,6 +442,12 @@ export function Capture({
               {target.name} · {active.length} de {rows.length} posições
               incluídas
             </b>
+            {rows.some((r) => r.obscured) && (
+              <small className="warn">
+                O cursor cobre uma posição. Confira a célula destacada ou use
+                outra captura.
+              </small>
+            )}
             <small>
               Clique nas posições para incluir ou ignorar. Confira cada sugestão
               e digite as quantidades ilegíveis. Se houver só uma unidade,
