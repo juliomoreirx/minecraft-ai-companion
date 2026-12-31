@@ -16,6 +16,8 @@ export type Observation = {
   occupied: boolean;
   obscured?: boolean;
   label: Label | null;
+  confidence: "certain" | "uncertain" | "unknown";
+  alternatives?: Label[];
   quantity: number | null;
   inferredUnit?: boolean;
   reason: string;

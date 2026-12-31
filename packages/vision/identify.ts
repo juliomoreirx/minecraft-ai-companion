@@ -1,4 +1,4 @@
-import type { Label, Reference } from "./contract.ts";
+import type { Label, Reference, Observation } from "./contract.ts";
 import type { Item } from "../core/schema.ts";
 // Hand-tuned color and silhouette cues. No game textures are bundled.
 const known: Record<string, [string, Item["category"]]> = {
@@ -7,6 +7,8 @@ const known: Record<string, [string, Item["category"]]> = {
   gold_ingot: ["Barra de ouro", "Recursos"],
   iron_ingot: ["Barra de ferro", "Recursos"],
   coal: ["Carvão", "Recursos"],
+  poppy: ["Papoula", "Blocos"],
+  cornflower: ["Centáurea", "Blocos"],
   redstone: ["Pó de redstone", "Recursos"],
   lapis_lazuli: ["Lápis-lazúli", "Recursos"],
   apple: ["Maçã", "Alimentos"],
@@ -56,7 +58,7 @@ export function identify(
   n: number,
   refs: Reference[],
   labels: Label[],
-) {
+): Omit<Observation, "slot" | "thumbnail" | "quantity"> {
   const pixel = (x: number, y: number) =>
     4 * (Math.floor(y * n) * n + Math.floor(x * n));
   const signature: number[] = [];
@@ -101,6 +103,7 @@ export function identify(
       label: null,
       reason: "Cursor sobre a posição",
       obscured: true,
+      confidence: "unknown",
     };
   let total = 0,
     fg = 0,
@@ -132,6 +135,20 @@ export function identify(
     guard = 0,
     highlights = 0,
     warmTop = 0;
+  // A flower has a narrow green stem below the petals. This region can
+  // contain white quantity digits, so only count green pixels.
+  let stemRows = 0;
+  for (let y = 0.58; y < 0.89; y += 0.05) {
+    let greens = 0;
+    for (let x = 0.34; x < 0.67; x += 0.04) {
+      const k = pixel(x, y);
+      if (data[k + 1] > data[k] + 14 && data[k + 1] > data[k + 2] + 10)
+        greens++;
+    }
+    if (greens > 0 && greens <= 5) stemRows++;
+  }
+  let flecks = 0,
+    petals = 0;
   const colors: number[] = [];
   for (let y = 0.1; y < 0.9; y += 0.04)
     for (let x = 0.1; x < 0.9; x += 0.04) {
@@ -156,6 +173,9 @@ export function identify(
       )
         continue;
       fg++;
+      if (spread < 20 && r > 75 && r < 170) flecks++;
+      if (y > 0.22 && x > 0.28 && x < 0.72 && (r > g + 55 || b > r + 45))
+        petals++;
       if (x < 0.42 && y < 0.26) upperLeft++;
       if (x > 0.58 && y < 0.26) upperRight++;
       if (x > 0.66 && y > 0.34) lowerRight++;
@@ -193,6 +213,12 @@ export function identify(
     .map((r) => ({ ...r, d: distance(signature, r.signature) }))
     .sort((a, b) => a.d - b.d);
   const nearest = matches[0];
+  const flower =
+    fg < total * 0.42 &&
+    petals >= 8 &&
+    stemRows >= 4 &&
+    (red > fg * 0.28 || blue > fg * 0.28);
+  const flowerId = red > blue ? "poppy" : "cornflower";
   if (
     occupied &&
     nearest &&
@@ -200,8 +226,21 @@ export function identify(
     (!matches[1] || matches[1].d - nearest.d > 0.24)
   ) {
     const label = labels.find((l) => l.key === nearest.key);
-    if (label)
-      return { signature, occupied, label, reason: "Referência local" };
+    // Stored signatures cover the upper half only. A stem may distinguish
+    // two otherwise identical signatures.
+    const flowerReference =
+      label?.key === "minecraft:poppy" || label?.key === "minecraft:cornflower";
+    if (
+      label &&
+      (flower ? label.key === "minecraft:" + flowerId : !flowerReference)
+    )
+      return {
+        signature,
+        occupied,
+        label,
+        confidence: nearest.d < 0.7 ? "certain" : "uncertain",
+        reason: "Referência local",
+      };
   }
   const r = rsum / fg,
     g = gsum / fg,
@@ -210,7 +249,8 @@ export function identify(
   const solid = fg > total * 0.74;
   let id = "";
   if (occupied) {
-    if (
+    if (flower) id = flowerId;
+    else if (
       metal > 20 &&
       cyan > 8 &&
       fg < total * 0.56 &&
@@ -288,14 +328,38 @@ export function identify(
     else if (solid && r > g * 1.4 && b > g * 0.72) id = "netherrack";
     else if (solid && r > 167 && g > 153 && b > 95 && b < g * 0.86) id = "sand";
     else if (solid && brown > fg * 0.53)
-      id = r > 123 ? "oak_planks" : contrast > 29 ? "oak_log" : "dirt";
+      id =
+        flecks > fg * 0.06 && r < 125
+          ? "dirt"
+          : r > 123
+            ? "oak_planks"
+            : contrast > 29
+              ? "oak_log"
+              : "dirt";
     else if (fg < total * 0.28 && brown > fg * 0.55) id = "stick";
   }
   const label = labels.find((l) => l.key === "minecraft:" + id) ?? null;
+  const alternatives =
+    [
+      ["poppy", "redstone", "apple"],
+      ["cornflower", "lapis_lazuli"],
+      ["dirt", "oak_log", "oak_planks"],
+    ].find((group) => group.includes(id)) ?? [];
+  const conflict = matches.some(
+    (match) => match.d < 1.28 && match.key !== label?.key,
+  );
+  const strongFlower = flower && stemRows >= 6 && petals >= 16 && !conflict;
   return {
     signature,
     occupied,
     label,
+    confidence: !label ? "unknown" : strongFlower ? "certain" : "uncertain",
+    alternatives: alternatives
+      .filter((key) => key !== id)
+      .flatMap((key) => {
+        const option = labels.find((l) => l.key === "minecraft:" + key);
+        return option ? [option] : [];
+      }),
     reason: label
       ? "Sugestão visual"
       : occupied

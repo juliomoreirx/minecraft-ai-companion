@@ -20,7 +20,8 @@ import {
 import { catalog } from "../../packages/vision/identify";
 import type { Controls } from "./model";
 import "./capture.css";
-type Row = Observation & Label & { use: boolean; qty: string };
+type Row = Observation &
+  Label & { use: boolean; qty: string; reviewed: boolean };
 function Overlay({
   img,
   g,
@@ -119,6 +120,7 @@ function reviewRows(input: Observation[]): Row[] {
   return input.map((o) => ({
     ...o,
     use: o.occupied,
+    reviewed: o.confidence === "certain",
     qty: String(o.quantity ?? ""),
     name: o.label?.name ?? "",
     key: o.label?.key ?? "",
@@ -201,18 +203,28 @@ export function Capture({
       old.map((r) => (r.slot === index ? { ...r, ...patch } : r)),
     );
   }
+  function chooseItem(row: Row, choice: Label, reason: string): Partial<Row> {
+    return {
+      key: choice.key,
+      name: choice.name,
+      category: choice.category,
+      reviewed: true,
+      reason,
+      ...(row.inferredUnit && choice.key !== row.key
+        ? { qty: "", inferredUnit: false, quantity: null }
+        : {}),
+    };
+  }
   function copySimilar(a: Row) {
     update((old) =>
       old.map((r) =>
         r.use &&
         r.slot !== a.slot &&
+        r.label?.key === a.label?.key &&
         r.signature.every((v, i) => v === a.signature[i])
           ? {
               ...r,
-              key: a.key,
-              name: a.name,
-              category: a.category,
-              reason: "Ícone igual",
+              ...chooseItem(r, a, "Ícone igual"),
             }
           : r,
       ),
@@ -220,6 +232,7 @@ export function Capture({
   }
   const active = rows.filter((r) => r.use);
   const valid = (r: Row) =>
+    r.reviewed &&
     /^[a-z0-9_.-]+:[a-z0-9_.-]+$/.test(r.key) &&
     r.name.trim() &&
     Number.isInteger(+r.qty) &&
@@ -533,12 +546,14 @@ export function Capture({
                           const label =
                             options.get(key) ??
                             active.find((a) => a.key === key);
-                          modify(r.slot, {
-                            key,
-                            name: label?.name ?? "",
-                            category: label?.category ?? "Outros",
-                            reason: "Revisão manual",
-                          });
+                          modify(
+                            r.slot,
+                            chooseItem(
+                              r,
+                              label ?? { key, name: "", category: "Outros" },
+                              "Revisão manual",
+                            ),
+                          );
                         }}
                       />
                     </label>
@@ -583,17 +598,50 @@ export function Capture({
                       />
                     </label>
                     <small className={valid(r) ? "" : "warn"}>
-                      {r.reason} ·{" "}
+                      {!r.reviewed && r.label ? (
+                        <>
+                          Dúvida ·
+                          {[r.label, ...(r.alternatives ?? [])].map(
+                            (option) => (
+                              <button
+                                type="button"
+                                className="link"
+                                key={option.key}
+                                onClick={() => {
+                                  const choice =
+                                    options.get(option.key) ?? option;
+                                  modify(
+                                    r.slot,
+                                    chooseItem(r, choice, "Confirmado"),
+                                  );
+                                }}
+                              >
+                                {option.name}
+                              </button>
+                            ),
+                          )}
+                        </>
+                      ) : !r.reviewed ? (
+                        "Desconhecido"
+                      ) : r.confidence === "certain" &&
+                        r.key === r.label?.key ? (
+                        "Reconhecido · " + r.reason
+                      ) : (
+                        r.reason
+                      )}{" "}
+                      ·{" "}
                       {r.inferredUnit
                         ? "1 sugerido pelo tipo do item"
                         : r.quantity === null
                           ? "Sem número legível"
                           : "Leitura inicial " + r.quantity}
-                      {r.key &&
+                      {r.reviewed &&
+                        r.key &&
                         r.name &&
                         active.some(
                           (a) =>
                             a.slot !== r.slot &&
+                            a.label?.key === r.label?.key &&
                             a.signature.every((v, i) => v === r.signature[i]),
                         ) && (
                           <button
