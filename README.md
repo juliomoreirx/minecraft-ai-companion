@@ -4,6 +4,8 @@ Aplicação local independente para planejar construções, organizar baús e ac
 
 ![Visão geral com o perfil de demonstração](docs/dashboard.png)
 
+[Objetivo do projeto, estado atual e roteiro para o agente revisor](docs/GUIA-DE-REVISAO.md)
+
 ## Abrir no Windows
 
 Com Node.js e npm instalados, execute **Iniciar.cmd** na pasta do projeto e acesse [o painel local](http://127.0.0.1:4317). Mantenha o terminal aberto. Para encerrar, use Ctrl+C no terminal que iniciou o servidor. Se o painel já estiver respondendo, basta abrir o link.
@@ -66,3 +68,4 @@ Cada perfil tem um arquivo SQLite separado, `data/local.sqlite` e `data/demo.sql
 - [Auditoria e validação](docs/VALIDATION.md) · [Tela móvel](docs/mobile.png)
 
 Sem geração por modelo, importação de mundos ou exportação Bedrock nesta versão. A ilustração do vale é original e decorativa. Não representa uma captura do seu mundo.
+
