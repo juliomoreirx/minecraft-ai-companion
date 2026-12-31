@@ -199,7 +199,9 @@ export function Live({ s, open }: Pick<Controls, "s" | "open">) {
     }
   }
   const occupied = last?.rows.filter((r) => r.occupied) ?? [];
-  const recognized = occupied.filter((r) => r.label && r.quantity !== null);
+  const recognized = occupied.filter(
+    (r) => r.confidence === "certain" && r.label && r.quantity !== null,
+  );
   const groups = new Map<string, number>();
   for (const r of recognized) {
     const name = r.label!.name;
@@ -245,7 +247,8 @@ export function Live({ s, open }: Pick<Controls, "s" | "open">) {
                 key={r.slot}
                 title={
                   r.occupied
-                    ? (r.label?.name ?? "Item desconhecido") +
+                    ? (r.confidence === "uncertain" ? "Dúvida · " : "") +
+                      (r.label?.name ?? "Item desconhecido") +
                       " · " +
                       (r.quantity ?? "Quantidade ilegível")
                     : "Possível vazio"
@@ -255,7 +258,9 @@ export function Live({ s, open }: Pick<Controls, "s" | "open">) {
                   src={r.thumbnail}
                   alt={r.label?.name ?? "Posição " + (r.slot + 1)}
                 />
-                {r.occupied && (!r.label || !r.quantity) && <b>?</b>}
+                {r.occupied && (r.confidence !== "certain" || !r.quantity) && (
+                  <b>?</b>
+                )}
               </span>
             ))}
           </div>
@@ -266,7 +271,7 @@ export function Live({ s, open }: Pick<Controls, "s" | "open">) {
             </b>
             <small>
               {occupied.length} pilhas detectadas ·{" "}
-              {occupied.length - recognized.length} incompletas
+              {occupied.length - recognized.length} para revisar
             </small>
             {groups.size > 0 && (
               <div className="live-groups">

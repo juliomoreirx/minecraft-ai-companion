@@ -1,3 +1,9 @@
+# Avaliação de confiança · PR 2
+
+Uma captura autorizada do Bedrock com quatro pilhas serviu para calibração. O leitor anterior sugeriu redstone, tronco de carvalho, areia e lápis-lazúli (1/4). A nova versão reconheceu papoula e centáurea e sugeriu terra e areia para confirmação (4/4 IDs). Acertou o único número visível nas duas versões (2 terras). Nenhum falso positivo entre dois reconhecimentos. A versão anterior não classificava confiança.
+
+O teste sintético compara uma região vermelha com e sem caule e verifica conflito com uma referência salva. Ainda faltam amostras independentes, redstone e maçã reais e variações de escala para estimar precisão. Imagens pessoais ficam fora do repositório.
+
 # Versão 1.2.2 · Inventário com pilhas no Bedrock
 
 Com autorização do jogador, a sessão no Minecraft for Windows v26.71 foi aberta pelo Xbox, na página do próprio jogo. A única amostra foi obtida com a mochila pessoal aberta no Realm pelo cliente oficial. O Companion permaneceu externo. Nenhum baú foi aberto. A captura temporária foi descartada.

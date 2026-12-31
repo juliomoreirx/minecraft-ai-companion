@@ -152,6 +152,7 @@ export function readingKey(rows: Observation[]) {
         ? [
             r.slot,
             r.label?.key ?? "?",
+            r.confidence,
             r.quantity ?? "?",
             r.signature.reduce(
               (sum, c) => sum + (c >> 8) + ((c >> 4) & 15) + (c & 15),
