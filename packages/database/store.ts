@@ -281,6 +281,26 @@ export function openStore(file: string, demo = false) {
           entry.qty += row.qty;
         } else groups.set(row.key, { ...row });
       }
+      if (c.complete) {
+        const previous = rows<{ key: string; name: string; reserved: number }>(
+          "SELECT s.key,i.name,s.reserved FROM storage_items s JOIN inventory_items i ON i.key=s.key WHERE s.containerId=?",
+          c.containerId,
+        );
+        for (const item of previous) {
+          if (groups.has(item.key)) continue;
+          if (item.reserved > 0)
+            throw new Conflict(
+              "Reserva de " +
+                item.name +
+                " sem estoque. Confira a leitura ou a reserva.",
+            );
+          run(
+            "DELETE FROM storage_items WHERE containerId=? AND key=?",
+            c.containerId,
+            item.key,
+          );
+        }
+      }
       for (const i of groups.values()) {
         const prior = db
           .prepare(
@@ -323,7 +343,7 @@ export function openStore(file: string, demo = false) {
           );
       }
       message =
-        "Captura revisada • " +
+        (c.complete ? "Leitura completa • " : "Leitura parcial • ") +
         dest.name +
         " • " +
         groups.size +

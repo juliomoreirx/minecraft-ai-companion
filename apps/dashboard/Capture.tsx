@@ -144,6 +144,9 @@ export function Capture({
     [busy, wait] = useState(false),
     [remember, learn] = useState(false),
     [confirmed, confirm] = useState(false);
+  const [complete, setComplete] = useState(false);
+  const fullLayout =
+    mode === "bag" || mode === "chest" || mode === "double" ? mode : undefined;
   const places = s.containers;
   const options = new Map<string, Label>();
   for (const l of [...catalog, ...s.items])
@@ -188,6 +191,7 @@ export function Capture({
   });
   function analyze() {
     if (!img || !grid) return;
+    setComplete(false);
     update(reviewRows(scan(img, grid, s.references, [...options.values()])));
     warn("");
     next(1);
@@ -242,17 +246,32 @@ export function Capture({
     sum.qty += Number(r.qty);
     totals.set(r.key, sum);
   }
+  if (complete) {
+    for (const item of s.items) {
+      if (item.containerId === dest && !totals.has(item.key))
+        totals.set(item.key, { ...item, prior: item.qty, qty: 0 });
+    }
+    if (!fullLayout || rows.some((r) => r.obscured || (r.occupied && !r.use)))
+      conflict =
+        "Confira as posições ignoradas ou encobertas antes da leitura completa.";
+  }
   const changes = Array.from(totals.values());
-  if (changes.some((t) => t.reserved > t.qty))
-    conflict =
-      "A quantidade de um item ficou abaixo da reserva. Revise as pilhas ou ajuste a reserva no inventário.";
+  const canReview = (complete || active.length > 0) && !issues && !conflict;
+  const blocked = changes.some((t) => t.reserved > t.qty);
   function submit() {
-    if (!confirmed || !active.length || issues || conflict || step !== 2)
-      return;
+    if (!confirmed || !canReview || blocked || step !== 2) return;
     save({
       type: "capture",
       containerId: dest,
       confirmed: true,
+      ...(complete && fullLayout
+        ? {
+            complete: {
+              layout: fullLayout,
+              empty: rows.filter((r) => !r.use).map((r) => r.slot),
+            },
+          }
+        : {}),
       slots: active.map((r) => ({
         slot: r.slot,
         key: r.key,
@@ -442,6 +461,25 @@ export function Capture({
               {target.name} · {active.length} de {rows.length} posições
               incluídas
             </b>
+            <label>
+              Modo de leitura
+              <select
+                value={complete ? "complete" : "partial"}
+                onChange={(e) => setComplete(e.target.value === "complete")}
+              >
+                <option value="partial">Parcial · manter itens ausentes</option>
+                <option value="complete" disabled={!fullLayout}>
+                  Completo · zerar itens ausentes
+                </option>
+              </select>
+            </label>
+            <small>
+              {!fullLayout
+                ? "Para o modo completo, inclua a mochila e a barra rápida."
+                : complete
+                  ? "Confira a grade inteira. Cada espaço vazio conta para o saldo final."
+                  : "Inclua todas as pilhas de cada item revisado. O total substituirá o saldo desse item."}
+            </small>
             {rows.some((r) => r.obscured) && (
               <small className="warn">
                 O cursor cobre uma posição. Confira a célula destacada ou use
@@ -583,10 +621,16 @@ export function Capture({
               {target.name} · {target.location}
             </h2>
             <p>
-              Os totais abaixo substituem as quantidades deste local, inclusive
-              se a captura for parcial. As reservas e os itens fora da lista
-              serão mantidos.
+              {complete
+                ? "Leitura completa · Os itens ausentes serão zerados neste local."
+                : "Leitura parcial · Apenas os totais listados serão substituídos neste local."}
             </p>
+            {blocked && (
+              <p role="alert" className="warn">
+                Saldo abaixo da reserva. Volte para corrigir a leitura ou ajuste
+                a reserva no inventário.
+              </p>
+            )}
             <div className="scroll">
               <table>
                 <thead>
@@ -594,12 +638,16 @@ export function Capture({
                     <th>Item</th>
                     <th>Atual</th>
                     <th>Revisado</th>
+                    <th>Diferença</th>
                     <th>Reserva</th>
                   </tr>
                 </thead>
                 <tbody>
                   {changes.map((t) => (
-                    <tr key={t.key}>
+                    <tr
+                      key={t.key}
+                      className={t.qty === 0 ? "removed" : undefined}
+                    >
                       <td>
                         {t.name}
                         <small>{t.key}</small>
@@ -608,7 +656,15 @@ export function Capture({
                       <td className={t.qty < t.prior ? "warn" : "ok"}>
                         {t.qty}
                       </td>
-                      <td>{t.reserved}</td>
+                      <td>
+                        {t.qty > t.prior ? "+" : ""}
+                        {t.qty - t.prior}
+                        {t.qty === 0 && " · Zerar"}
+                      </td>
+                      <td className={t.reserved > t.qty ? "warn" : undefined}>
+                        {t.reserved}
+                        {t.reserved > t.qty && " · Conflito"}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -632,7 +688,8 @@ export function Capture({
                 checked={confirmed}
                 onChange={(e) => confirm(e.target.checked)}
               />
-              Conferi o local, os itens e as quantidades.
+              Conferi o local, os itens e as quantidades.{" "}
+              {complete && "Confirmei a grade inteira e os saldos a zerar."}
             </label>
           </>
         )}
@@ -667,14 +724,18 @@ export function Capture({
             )}
             <button
               className="primary"
-              disabled={!active.length || !!issues || !!conflict}
+              disabled={!canReview}
               onClick={() => next(2)}
             >
               Revisar totais
             </button>
           </>
         ) : (
-          <button className="primary" disabled={!confirmed} onClick={submit}>
+          <button
+            className="primary"
+            disabled={!confirmed || blocked || !canReview}
+            onClick={submit}
+          >
             <Check />
             Confirmar e salvar
           </button>
