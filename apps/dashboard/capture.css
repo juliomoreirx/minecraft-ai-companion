@@ -151,6 +151,9 @@
 .capture select:disabled {
   opacity: 0.75;
 }
+.capture tr.removed td {
+  background: rgba(240, 136, 58, 0.12);
+}
 .capture-body p {
   margin: 0;
 }

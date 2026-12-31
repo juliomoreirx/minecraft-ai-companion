@@ -92,12 +92,30 @@ const captureSlot = material.extend({
   category: z.enum(categories),
   signature: z.array(z.int().min(0).max(4095)).length(40).optional(),
 });
-export const capture = z.strictObject({
-  type: z.literal("capture"),
-  confirmed: z.literal(true),
-  containerId: id,
-  slots: z.array(captureSlot).min(1).max(54),
-});
+export const capture = z
+  .strictObject({
+    type: z.literal("capture"),
+    confirmed: z.literal(true),
+    containerId: id,
+    slots: z.array(captureSlot).max(54),
+    complete: z
+      .strictObject({
+        layout: z.enum(["bag", "chest", "double"]),
+        empty: z.array(z.int().min(0).max(53)).max(54),
+      })
+      .optional(),
+  })
+  .refine(({ complete, containerId, slots }) => {
+    if (!complete) return slots.length > 0;
+    if ((containerId === 1) !== (complete.layout === "bag")) return false;
+    const size = { bag: 36, chest: 27, double: 54 }[complete.layout];
+    const positions = [...slots.map((s) => s.slot), ...complete.empty];
+    return (
+      positions.length === size &&
+      new Set(positions).size === size &&
+      positions.every((slot) => slot < size)
+    );
+  }, "Confira todas as posições da grade.");
 export const command = z.discriminatedUnion("type", [
   capture,
   z.strictObject({ type: z.literal("project"), value: project }),

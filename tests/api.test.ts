@@ -187,3 +187,78 @@ it("exige revisão, consolida pilhas e protege reservas em lote", async () => {
     await app.close();
   }
 });
+
+it("distingue captura parcial, grade incompleta e local esvaziado, preservando outro local", async () => {
+  const { app, get, post } = start();
+  try {
+    const stone = { ...item, reserved: 0 };
+    await post({ type: "item", value: stone });
+    await post(
+      { type: "container", value: { name: "Oficina", location: "Base" } },
+      1,
+    );
+    await post({ type: "item", value: { ...stone, containerId: 2 } }, 2);
+    const coal = {
+      key: "minecraft:coal",
+      name: "Carvão",
+      category: "Recursos",
+      slot: 0,
+      qty: 5,
+    };
+    const partial = {
+      type: "capture",
+      containerId: 1,
+      confirmed: true,
+      slots: [coal],
+    };
+    expect((await post(partial, 3)).statusCode).toBe(200);
+    expect((await get()).items).toHaveLength(3);
+    const empty = Array.from({ length: 36 }, (_, i) => i);
+    for (const complete of [
+      { layout: "bag", empty: empty.slice(2) },
+      { layout: "bag", empty: empty.slice(0, 35) },
+      { layout: "chest", empty: empty.slice(1, 27) },
+    ])
+      expect((await post({ ...partial, complete }, 4)).statusCode).toBe(400);
+    const full = {
+      ...partial,
+      complete: { layout: "bag", empty: empty.slice(1) },
+    };
+    expect((await post(full, 4)).statusCode).toBe(200);
+    expect(
+      (await get()).items.filter((i) => i.containerId === 1),
+    ).toMatchObject([{ key: coal.key, qty: 5 }]);
+    const clear = { ...partial, slots: [], complete: { layout: "bag", empty } };
+    expect((await post(clear, 4)).statusCode).toBe(409);
+    expect((await post(clear, 5)).statusCode).toBe(200);
+    expect((await get()).items).toMatchObject([{ containerId: 2, qty: 32 }]);
+  } finally {
+    await app.close();
+  }
+});
+
+it("recusa a remoção de item reservado e desfaz o lote inteiro", async () => {
+  const { app, get, post } = start();
+  try {
+    await post({
+      type: "item",
+      value: { ...item, key: "minecraft:coal", name: "Carvão", reserved: 0 },
+    });
+    await post({ type: "item", value: item }, 1);
+    const before = await get();
+    const clear = {
+      type: "capture",
+      confirmed: true,
+      containerId: 1,
+      slots: [],
+      complete: {
+        layout: "bag",
+        empty: Array.from({ length: 36 }, (_, i) => i),
+      },
+    };
+    expect((await post(clear, 2)).statusCode).toBe(409);
+    expect((await get()).items).toEqual(before.items);
+  } finally {
+    await app.close();
+  }
+});

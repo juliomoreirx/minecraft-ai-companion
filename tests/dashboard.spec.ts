@@ -213,7 +213,17 @@ test("captura local de baú, reconhecimento, correção e confirmação", async 
     dialog.getByLabel("ID da posição 1", { exact: true }),
   ).toHaveValue("minecraft:diamond");
   await expect(dialog.getByLabel("Qtd.")).toHaveValue("64");
+  const reading = dialog.getByLabel("Modo de leitura");
+  await expect(reading).toHaveValue("partial");
+  await reading.selectOption("complete");
+  await dialog.getByLabel("Qtd.").fill("");
+  await expect(dialog.getByText("Revisar totais")).toBeDisabled();
   await dialog.getByLabel("Qtd.").fill("42");
+  await button("Revisar totais");
+  await expect(dialog.getByText(/· Zerar/).first()).toBeVisible();
+  await button("Voltar");
+  expect(writes).toBe(0);
+  await reading.selectOption("partial");
   await button("Revisar totais");
   expect(writes).toBe(0);
   await expect(dialog.getByText("Confirmar e salvar")).toBeDisabled();

@@ -31,7 +31,7 @@ A leitura tenta reconhecer a grade aproximadamente a cada 750 ms. Duas observaç
 1. Em **Inventário → Ler captura**, selecione a mochila ou um baú previamente cadastrado. Selecione a grade correspondente. Cole com Ctrl+V, arraste ou escolha PNG/JPEG de até 12 MB e 16 MP.
 2. Alinhe a grade sobre **uma área por vez**. Para corrigir o encaixe, arraste a grade e o canto inferior direito ou ajuste os campos numéricos. Prefira a interface clássica sem texto sobre os itens.
 3. Clique em **Ler itens**. Inclua posições ignoradas ou remova falsos positivos clicando nas miniaturas. Confira os IDs, categorias e quantidades. Informe 1 quando houver uma unidade sem número visível.
-4. **Revisar totais** agrupa as pilhas do mesmo ID. Se a foto for parcial, confira se o total cobre todas as pilhas desse item no local. O valor revisado substitui o anterior. Itens ausentes e reservas permanecem intactos.
+4. Escolha **Parcial** (padrão) para substituir apenas os totais dos itens incluídos. Some todas as pilhas de cada item no local. Use **Completo** somente se a grade mostrar toda a mochila com barra rápida ou todo o baú próprio, inclusive quando estiver vazio. Confira o tamanho do baú e cada posição. Corrija pilhas incompletas e refaça capturas encobertas. Em **Revisar totais**, confira as diferenças e os itens marcados para zerar. Uma reserva acima do novo saldo bloqueia a gravação inteira.
 5. Opcionalmente, marque **Lembrar estes ícones** para guardar referências de cores. Confirme os valores e clique em **Confirmar e salvar**. Fechar antes dessa ação descarta a revisão.
 
 O leitor reconhece dígitos e sugere 36 tipos de item por cor e forma. Para alguns itens que não se empilham, como uma picareta de diamante, a revisão sinaliza quando o leitor deduziu uma unidade pelo tipo. Para os demais, confirme a quantidade se o número estiver ausente. Texturas personalizadas, itens parecidos, brilho, escala e compressão podem induzir erros. É possível cadastrar outros IDs manualmente e lembrar suas referências. As capturas não saem do navegador.
@@ -61,6 +61,7 @@ Playwright usa Chrome instalado por padrão, ou Edge com a variável acima. A su
 
 Cada perfil tem um arquivo SQLite separado, `data/local.sqlite` e `data/demo.sqlite`. O aplicativo cria os dois na primeira inicialização. Para backup, encerre a API e o MCP e copie a pasta data inteira para um local privado. Verifique o caminho ativo em Configurações. A pasta não é versionada.
 
+- [Briefing do produto e prioridades](docs/BRIEFING-AGENTE.md)
 - [Arquitetura, API e formato intermediário](docs/ARCHITECTURE.md)
 - [MCP, Creator Tools e Buildmatica](docs/INTEGRATIONS.md)
 - [Limites e segurança](docs/SECURITY.md)
