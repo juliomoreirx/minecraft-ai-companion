@@ -130,6 +130,35 @@ export const command = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("rename"), name }),
 ]);
 export const request = z.strictObject({ revision: pos, command });
+export const catalogEntry = z.strictObject({
+  key,
+  name,
+  category: z.enum(categories),
+  unstackable: z.boolean().optional(),
+  icon: z
+    .strictObject({
+      kind: z.enum(["2d", "3d"]),
+      colors: z.array(z.int().min(0).max(4095)).length(64),
+      alpha: z.array(z.int().min(0).max(15)).length(64),
+    })
+    .optional(),
+});
+export const officialCatalog = z.strictObject({
+  schemaVersion: z.literal(1),
+  source: z.literal("Mojang/bedrock-samples"),
+  version: z.string().trim().min(1).max(64),
+  sha256: z.string().regex(/^[a-f0-9]{64}$/),
+  importedAt: z.string().trim().min(1).max(64),
+  items: z.array(catalogEntry).max(5000),
+});
+export const catalogResponse = z.strictObject({
+  imported: z.boolean(),
+  source: z.literal("Mojang/bedrock-samples"),
+  version: z.string().nullable(),
+  importedAt: z.string().nullable(),
+  count: z.int().nonnegative(),
+  items: z.array(catalogEntry).max(5000),
+});
 export type Command = z.infer<typeof command>;
 export type Item = z.infer<typeof item>;
 export type Project = z.infer<typeof project>;
@@ -137,4 +166,7 @@ export type Goal = z.infer<typeof goal>;
 export type Task = z.infer<typeof task>;
 export type Material = z.infer<typeof material>;
 export type Block = z.infer<typeof block>;
+export type CatalogEntry = z.infer<typeof catalogEntry>;
+export type OfficialCatalog = z.infer<typeof officialCatalog>;
+export type CatalogResponse = z.infer<typeof catalogResponse>;
 export class Conflict extends Error {}

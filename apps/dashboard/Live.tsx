@@ -17,11 +17,13 @@ function time() {
 function release(stream: MediaStream) {
   stream.getTracks().forEach((t) => t.stop());
 }
-export function Live({ s, open }: Pick<Controls, "s" | "open">) {
+export function Live({ s, open, official }: Pick<Controls, "s" | "open" | "official">) {
   const session = useRef<Session | null>(null),
     generation = useRef(0);
   const state = useRef(s);
   state.current = s;
+  const officialRef = useRef(official?.items ?? []);
+  officialRef.current = official?.items ?? [];
   const [status, setStatus] = useState(""),
     [error, warn] = useState(""),
     [last, update] = useState<Snapshot>();
@@ -150,10 +152,20 @@ export function Live({ s, open }: Pick<Controls, "s" | "open">) {
             pending = "";
             shown = "";
           }
-          const rows = scan(canvas, grid, data.references, [
-            ...data.items,
-            ...catalog,
-          ]);
+          const officialItems = officialRef.current;
+          const merged = new Map(
+            [...catalog, ...officialItems, ...data.items].map((l) => [
+              l.key,
+              { key: l.key, name: l.name, category: l.category },
+            ]),
+          );
+          const rows = scan(
+            canvas,
+            grid,
+            data.references,
+            [...merged.values()],
+            officialItems,
+          );
           if (rows.some((r) => r.obscured)) {
             pending = "";
             setStatus("Afaste o cursor dos itens para concluir a leitura");

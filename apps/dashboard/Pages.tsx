@@ -222,6 +222,7 @@ const gearTypes = ["Equipamentos", "Armaduras", "Ferramentas"];
 export function Inventory({
   s,
   open,
+  official,
   gear = false,
 }: Controls & { gear?: boolean }) {
   const [tab, change] = useState(0),
@@ -297,7 +298,7 @@ export function Inventory({
       </div>
       {!gear && (
         <>
-          <Live s={s} open={open} />
+          <Live s={s} open={open} official={official} />
           <section className="summary">
             {["Estoque total", "Reservado", "Disponível", "Baús"].map(
               (t, i) => (

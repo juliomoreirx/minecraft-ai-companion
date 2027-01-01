@@ -5,7 +5,14 @@ import type {
   Item,
   Command,
 } from "../../packages/core/schema.ts";
+import type { OfficialItem } from "../../packages/vision/contract.ts";
 export type { State, Goal, Project, Item, Command };
+export type CatalogState = {
+  imported: boolean;
+  version: string | null;
+  count: number;
+  items: OfficialItem[];
+};
 export type Plan = State["projects"][number] | State["goals"][number];
 export type Popup =
   | {
@@ -28,6 +35,7 @@ export type Controls = {
   s: State;
   open: (m: Popup) => void;
   save: (c: Command) => void;
+  official?: CatalogState;
 };
 export function editable<T extends Plan>(p: T) {
   const { created, updated, percent, status, balance, ...data } = p;

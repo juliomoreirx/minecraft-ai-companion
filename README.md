@@ -34,7 +34,17 @@ A leitura tenta reconhecer a grade aproximadamente a cada 750 ms. Duas observaç
 4. Escolha **Parcial** (padrão) para substituir apenas os totais dos itens incluídos. Some todas as pilhas de cada item no local. Use **Completo** somente se a grade mostrar toda a mochila com barra rápida ou todo o baú próprio, inclusive quando estiver vazio. Confira o tamanho do baú e cada posição. Corrija pilhas incompletas e refaça capturas encobertas. Em **Revisar totais**, confira as diferenças e os itens marcados para zerar. Uma reserva acima do novo saldo bloqueia a gravação inteira.
 5. Opcionalmente, marque **Lembrar estes ícones** para guardar referências de cores. Confirme os valores e clique em **Confirmar e salvar**. Fechar antes dessa ação descarta a revisão.
 
-O leitor reconhece dígitos e sugere 38 tipos de item. **Reconhecido** indica uma referência local próxima e distinta ou um padrão forte de flor com caule. Em **Dúvida**, escolha a sugestão ou uma alternativa. Para **Desconhecido**, preencha o ID e o nome. Confira a quantidade separadamente. A prévia ao vivo soma apenas itens reconhecidos com quantidade. Veja [como avaliar o leitor](tests/fixtures/frames/README.md). Para alguns itens que não se empilham, como uma picareta de diamante, a revisão sinaliza quando o leitor deduziu uma unidade pelo tipo. Para os demais, confirme a quantidade se o número estiver ausente. Texturas personalizadas, itens parecidos, brilho, escala e compressão podem induzir erros. É possível cadastrar outros IDs manualmente e lembrar suas referências. As capturas não saem do navegador.
+O leitor reconhece dígitos e sugere 38 tipos de item sem nenhuma importação. **Reconhecido** indica uma referência local próxima e distinta, um ícone oficial próximo e distinto (quando importado) ou um padrão forte de flor com caule. Em **Dúvida**, escolha a sugestão ou uma alternativa. Para **Desconhecido**, preencha o ID e o nome. Confira a quantidade separadamente. A prévia ao vivo soma apenas itens reconhecidos com quantidade. Veja [como avaliar o leitor](tests/fixtures/frames/README.md). Para alguns itens que não se empilham, como uma picareta de diamante, a revisão sinaliza quando o leitor deduziu uma unidade pelo tipo. Para os demais, confirme a quantidade se o número estiver ausente. Texturas personalizadas, itens parecidos, brilho, escala e compressão podem induzir erros. É possível cadastrar outros IDs manualmente e lembrar suas referências. As capturas não saem do navegador.
+
+### Catálogo oficial opcional (Bedrock)
+
+Para ampliar o reconhecimento e os nomes em português usando a versão fixada `v1.26.70.3` de `Mojang/bedrock-samples` (sem versionar arquivos da Mojang no Git), execute:
+
+```powershell
+npm.cmd run import:bedrock
+```
+
+O importador baixa o pacote, valida o SHA-256 fixado, extrai apenas metadados (`pt_BR`) e descritores visuais compactos para `data/catalog/bedrock-catalog.json` (pasta ignorada pelo Git) e descarta as texturas. Referências locais do jogador têm prioridade máxima; sem o arquivo, o aplicativo funciona normalmente com os 38 itens embutidos.
 
 ## Instalação reproduzível
 
