@@ -130,6 +130,7 @@ function reviewRows(input: Observation[]): Row[] {
 export function Capture({
   live,
   s,
+  official,
   save,
   close,
   alert,
@@ -150,8 +151,9 @@ export function Capture({
   const fullLayout =
     mode === "bag" || mode === "chest" || mode === "double" ? mode : undefined;
   const places = s.containers;
+  const officialItems = official?.items ?? [];
   const options = new Map<string, Label>();
-  for (const l of [...catalog, ...s.items])
+  for (const l of [...catalog, ...officialItems, ...s.items])
     options.set(l.key, { name: l.name, key: l.key, category: l.category });
   const target = places.find((p) => p.id === dest)!;
   function detect(a: HTMLImageElement, kind: string) {
@@ -194,7 +196,11 @@ export function Capture({
   function analyze() {
     if (!img || !grid) return;
     setComplete(false);
-    update(reviewRows(scan(img, grid, s.references, [...options.values()])));
+    update(
+      reviewRows(
+        scan(img, grid, s.references, [...options.values()], officialItems),
+      ),
+    );
     warn("");
     next(1);
   }

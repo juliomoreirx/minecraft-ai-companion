@@ -7,6 +7,7 @@ import {
   type Grid,
   type Label,
   type Observation,
+  type OfficialItem,
   type Reference,
 } from "./contract";
 
@@ -193,10 +194,14 @@ export function scan(
   g: Grid,
   refs: Reference[],
   labels: Label[],
+  official: OfficialItem[] = [],
 ): Observation[] {
   const n = 72,
     ctx = canvas(n, n);
   ctx.imageSmoothingEnabled = false;
+  const officialUnstackable = new Set(
+    official.filter((item) => item.unstackable).map((item) => item.key),
+  );
   return Array.from({ length: g.rows * 9 }, (_, slot) => {
     ctx.clearRect(0, 0, n, n);
     ctx.drawImage(
@@ -211,10 +216,12 @@ export function scan(
       n,
     );
     const pixels = ctx.getImageData(0, 0, n, n).data;
-    const item = identify(pixels, n, refs, labels);
+    const item = identify(pixels, n, refs, labels, official);
     const count = item.occupied ? digits(pixels, n) : null;
     const inferredUnit =
-      count === null && !!item.label && single.has(item.label.key);
+      count === null &&
+      !!item.label &&
+      (single.has(item.label.key) || officialUnstackable.has(item.label.key));
     return {
       ...item,
       slot,

@@ -1,5 +1,5 @@
 import { afterEach, it, expect } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createApp } from "../apps/api/app.ts";
@@ -258,6 +258,68 @@ it("recusa a remoção de item reservado e desfaz o lote inteiro", async () => {
     };
     expect((await post(clear, 2)).statusCode).toBe(409);
     expect((await get()).items).toEqual(before.items);
+  } finally {
+    await app.close();
+  }
+});
+
+it("expõe catálogo oficial somente leitura em GET /api/catalog com fallback seguro", async () => {
+  const { app, dir } = start();
+  try {
+    const headers = { host: "localhost:4317" };
+    const empty = await app.inject({ url: "/api/catalog", headers });
+    expect(empty.statusCode).toBe(200);
+    expect(empty.json()).toMatchObject({
+      imported: false,
+      version: null,
+      count: 0,
+      items: [],
+    });
+
+    const blocked = await app.inject({
+      url: "/api/catalog",
+      headers: { host: "other" },
+    });
+    expect(blocked.statusCode).toBe(403);
+
+    mkdirSync(join(dir, "catalog"), { recursive: true });
+    const file = join(dir, "catalog", "bedrock-catalog.json");
+    writeFileSync(
+      file,
+      JSON.stringify({
+        schemaVersion: 1,
+        source: "Mojang/bedrock-samples",
+        version: "v1.26.70.3",
+        sha256: "a".repeat(64),
+        importedAt: "2026-12-31T00:00:00.000Z",
+        items: [
+          {
+            key: "minecraft:diamond",
+            name: "Diamante",
+            category: "Recursos",
+          },
+        ],
+      }),
+    );
+    const loaded = await app.inject({ url: "/api/catalog", headers });
+    expect(loaded.statusCode).toBe(200);
+    expect(loaded.json()).toMatchObject({
+      imported: true,
+      version: "v1.26.70.3",
+      count: 1,
+      items: [
+        { key: "minecraft:diamond", name: "Diamante", category: "Recursos" },
+      ],
+    });
+
+    writeFileSync(file, "{corrompido");
+    const broken = await app.inject({ url: "/api/catalog", headers });
+    expect(broken.statusCode).toBe(200);
+    expect(broken.json()).toMatchObject({
+      imported: false,
+      count: 0,
+      items: [],
+    });
   } finally {
     await app.close();
   }

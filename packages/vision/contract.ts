@@ -1,6 +1,15 @@
 import type { Item } from "../core/schema.ts";
 export type Label = Pick<Item, "key" | "name" | "category">;
 export type Reference = { key: string; signature: number[] };
+export type OfficialIcon = {
+  kind: "2d" | "3d";
+  colors: number[];
+  alpha: number[];
+};
+export type OfficialItem = Label & {
+  unstackable?: boolean;
+  icon?: OfficialIcon;
+};
 export type Grid = {
   x: number;
   y: number;

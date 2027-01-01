@@ -22,7 +22,7 @@ import { Overview } from "./Overview";
 import { Plans, Inventory, Settings } from "./Pages";
 import { Capture } from "./Capture";
 import { Editor } from "./Editor";
-import type { State, Popup, Command } from "./model";
+import type { State, Popup, Command, CatalogState } from "./model";
 const pages = [
   "Visão geral",
   "Construções",
@@ -44,12 +44,35 @@ function pageIndex() {
 function App() {
   const [page, setPage] = useState(pageIndex);
   const [s, set] = useState<State>();
+  const [official, setOfficial] = useState<CatalogState>({
+    imported: false,
+    version: null,
+    count: 0,
+    items: [],
+  });
   const [error, fail] = useState("");
   const [popup, open] = useState<Popup>();
   const [nav, collapse] = useState(false);
   const [notice, notify] = useState("");
   const busy = useRef(false);
   const timer = useRef(0);
+  async function loadCatalog() {
+    try {
+      const response = await fetch("/api/catalog");
+      if (!response.ok) return;
+      const data = (await response.json()) as Partial<CatalogState>;
+      if (Array.isArray(data.items)) {
+        setOfficial({
+          imported: Boolean(data.imported),
+          version: typeof data.version === "string" ? data.version : null,
+          count: typeof data.count === "number" ? data.count : data.items.length,
+          items: data.items,
+        });
+      }
+    } catch {
+      // Optional catalog: keep running with local references and built-in heuristic.
+    }
+  }
   async function load(
     profile = s
       ? s.demo
@@ -82,6 +105,7 @@ function App() {
       set(result);
       localStorage.profile = profile;
       open(undefined);
+      if (!command) void loadCatalog();
       if (command) {
         notify("Alterações salvas");
         clearTimeout(timer.current);
@@ -119,6 +143,7 @@ function App() {
     );
   const controls = {
     s,
+    official,
     open: (m: Popup) => {
       fail("");
       open(m);

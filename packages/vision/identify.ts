@@ -1,5 +1,18 @@
-import type { Label, Reference, Observation } from "./contract.ts";
+import type {
+  Label,
+  OfficialItem,
+  Reference,
+  Observation,
+} from "./contract.ts";
 import type { Item } from "../core/schema.ts";
+import {
+  CERTAIN_MAX_ALPHA,
+  CERTAIN_MAX_D,
+  CERTAIN_MIN_MARGIN,
+  UNCERTAIN_MAX_D,
+  extractSlotIcon,
+  matchOfficialCatalog,
+} from "./icon-match.ts";
 // Hand-tuned color and silhouette cues. No game textures are bundled.
 const known: Record<string, [string, Item["category"]]> = {
   diamond: ["Diamante", "Recursos"],
@@ -58,6 +71,7 @@ export function identify(
   n: number,
   refs: Reference[],
   labels: Label[],
+  official: OfficialItem[] = [],
 ): Omit<Observation, "slot" | "thumbnail" | "quantity"> {
   const pixel = (x: number, y: number) =>
     4 * (Math.floor(y * n) * n + Math.floor(x * n));
@@ -241,6 +255,63 @@ export function identify(
         confidence: nearest.d < 0.7 ? "certain" : "uncertain",
         reason: "Referência local",
       };
+  }
+  const hasOfficialIcons =
+    occupied && official.some((item) => item.icon !== undefined);
+  if (hasOfficialIcons) {
+    const slotIcon = extractSlotIcon(data, n);
+    const { best, margin, alternatives } = matchOfficialCatalog(
+      slotIcon,
+      official,
+    );
+    if (best && best.distance <= UNCERTAIN_MAX_D) {
+      const resolveLabel = (entry: OfficialItem): Label =>
+        labels.find((l) => l.key === entry.key) ?? {
+          key: entry.key,
+          name: entry.name,
+          category: entry.category,
+        };
+      const bestLabel = resolveLabel(best.item);
+      const refConflict = matches.some(
+        (m) => m.d < 1.28 && m.key !== bestLabel.key,
+      );
+      const flowerMismatch =
+        flower &&
+        !/(poppy|cornflower|dandelion|tulip|orchid|allium|daisy|bluet|lily|rose|flower)/.test(
+          bestLabel.key,
+        );
+      const altLabels = alternatives.map(resolveLabel);
+      if (flowerMismatch) {
+        const flowerLabel =
+          labels.find((l) => l.key === "minecraft:" + flowerId) ??
+          official.find((o) => o.key === "minecraft:" + flowerId);
+        if (
+          flowerLabel &&
+          flowerLabel.key !== bestLabel.key &&
+          !altLabels.some((a) => a.key === flowerLabel.key)
+        ) {
+          altLabels.unshift({
+            key: flowerLabel.key,
+            name: flowerLabel.name,
+            category: flowerLabel.category,
+          });
+        }
+      }
+      const certain =
+        best.distance <= CERTAIN_MAX_D &&
+        margin >= CERTAIN_MIN_MARGIN &&
+        best.alphaDiff <= CERTAIN_MAX_ALPHA &&
+        !refConflict &&
+        !flowerMismatch;
+      return {
+        signature,
+        occupied,
+        label: bestLabel,
+        confidence: certain ? "certain" : "uncertain",
+        alternatives: altLabels,
+        reason: "Catálogo oficial",
+      };
+    }
   }
   const r = rsum / fg,
     g = gsum / fg,

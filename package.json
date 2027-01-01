@@ -4,6 +4,7 @@
   "description": "Companion local para Minecraft Bedrock",
   "scripts": {
     "evaluate": "node tests/evaluate.mjs",
+    "import:bedrock": "node packages/knowledge/bedrock-import.ts",
     "test": "vitest run tests/vision.test.ts tests/domain.test.ts tests/api.test.ts tests/mcp.test.ts",
     "build": "tsc --noEmit && vite build apps/dashboard",
     "start": "node apps/api/server.ts",

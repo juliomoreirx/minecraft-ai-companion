@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { ZodError } from "zod";
 import { Conflict, request } from "../../packages/core/schema.ts";
 import { openStore, dataPath } from "../../packages/database/store.ts";
+import { loadOfficialCatalog } from "../../packages/knowledge/bedrock-import.ts";
 import pkg from "../../package.json" with { type: "json" };
 export function createApp(directory = dataPath, port = 4317, serve = true) {
   const app = Fastify({ bodyLimit: 131072, logger: false });
@@ -65,6 +66,7 @@ export function createApp(directory = dataPath, port = 4317, serve = true) {
       return store.save(body.command, body.revision).state;
     });
   }
+  app.get("/api/catalog", async () => loadOfficialCatalog(directory));
   app.get("/api/versions", async () => ({
     app: pkg.version,
     ...pkg.dependencies,

@@ -1,3 +1,24 @@
+# Catálogo oficial Bedrock · PR 3
+
+Fonte fixada: `Mojang/bedrock-samples` `v1.26.70.3` (SHA-256 `e3d60ae6bc1730d70f59a4c943b443d97d31b077662ddc5bba2642a46b90596f`). Nenhum arquivo da Mojang ou captura pessoal foi versionado. A importação gerou `data/catalog/bedrock-catalog.json` com **1.651** itens, **1.434** nomes em `pt_BR`, **772** ícones `2d`, **396** ícones `3d` e **483** sem ícone (blocos não-cúbicos como lajes, escadas, cercas, placas e itens sem textura estática).
+
+Limiares congelados: `CERTAIN_MAX_D = 1.15`, `CERTAIN_MIN_MARGIN = 0.35`, `CERTAIN_MAX_ALPHA = 0.16`, `UNCERTAIN_MAX_D = 2.25`.
+
+| Conjunto (1392×795, UI clássica) | Itens | Baseline rank 1 | Oficial rank 1 | `certain` (errados) | `uncertain` (em 1 toque) | `unknown` | Qtd. (`digits`) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `cal01` (calibração) | 17 | 12/17 (70,59%) | 14/17 (82,35%) | 10 (0) | 7 (7/7) | 0 | 16/16 (100,00%) |
+| `val01` (inédita, **pré-correção** `blue_dye`) | 15 | 6/15 (40,00%) | 10/15 (66,67%) | 7 (0) | 8 (7/8) | 0 | 12/13 (92,31%) |
+| `val01` (**pós-correção** `blue_dye` — não é mais inédita) | 15 | 6/15 (40,00%) | 11/15 (73,33%) | 8 (0) | 7 (6/7) | 0 | 12/13 (92,31%) |
+| `val02` (**inédita congelada**, pós-correção `blue_dye`) | 16 | 1/16 (6,25%) | 14/16 (87,50%) | 7 (0) | 9 (9/9) | 0 | 12/14 (85,71%) |
+
+- **Separação 2D × 3D em `val02` (16 itens inéditos, código e limiares congelados):**
+  - **2D (9 itens):** 9/9 rank 1, **7 `certain` (0 errados)**, 2 `uncertain` (**2/2 em 1 toque**: `string`, `iron_pickaxe`), 0 `unknown`. Quantidade: **5/7** lidas + **2 `null`** (`string` e `feather`, sem número errado; `bow` e `iron_pickaxe` inferiram `1` corretamente).
+  - **3D (7 blocos):** 5/7 rank 1 (`mossy_stone_bricks`, `polished_blackstone_bricks`, `end_bricks`, `gold_block`, `iron_block`), **0 `certain` (0 errados)**, 7 `uncertain` (**7/7 em 1 toque**: `cracked_stone_bricks` e `birch_planks` vieram como 1ª alternativa), 0 `unknown`. Quantidade: **7/7 (100,00%)**.
+- **Correção registrada:** em `val01`, `minecraft:lapis_lazuli` caiu em dúvida como `blue_dye` porque ambos os aliases apontavam para `dye_powder_blue`. O alias de `blue_dye` foi corrigido para `dye_powder_blue_new`. Como a correção foi feita após observar `val01`, ela deixou de valer como validação inédita; a captura `val02` acima foi executada depois, com código e limiares congelados.
+- **Quantidades ausentes (`bucket` ×16 em `val01`; `string` ×64 e `feather` ×64 em `val02`):** todas as falhas de quantidade nas capturas foram `quantity = null` (em branco), **nunca** um número errado. A revisão bloqueia o salvamento até o jogador digitar a quantidade e a prévia ao vivo omite pilhas sem quantidade.
+- **Limitação conhecida (blocos 3D):** blocos cúbicos com texturas cinzas, claras ou escuras finas (`stone`, `cobblestone`, `gravel`, `cobbled_deepslate`, `stone_bricks`, `obsidian`, `cracked_stone_bricks`, `birch_planks`) ainda ficam em `uncertain` porque a grade 8×8 reduz detalhes de textura entre variantes parecidas. Nenhum virou falso `certain`. Melhorar a discriminação de blocos 3D fica para um PR futuro.
+- **Amostra pequena:** 7 acertos `certain` em `val02` (24 no total entre `cal01`/`val01`/`val02`) não comprovam precisão estatística em outras escalas de GUI, resoluções, brilho ou pacotes de textura.
+
 # Avaliação de confiança · PR 2
 
 Uma captura autorizada do Bedrock com quatro pilhas serviu para calibração. O leitor anterior sugeriu redstone, tronco de carvalho, areia e lápis-lazúli (1/4). A nova versão reconheceu papoula e centáurea e sugeriu terra e areia para confirmação (4/4 IDs). Acertou o único número visível nas duas versões (2 terras). Nenhum falso positivo entre dois reconhecimentos. A versão anterior não classificava confiança.
